@@ -1,26 +1,358 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* White theme only: `dark:` never follows the OS setting. */
+@custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Hover styles only for real pointers. Touch devices get :active states instead. */
+@custom-variant hover {
+  &:hover {
+    @media (hover: hover) and (pointer: fine) {
+      @slot;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Landscape phones */
+@custom-variant short (@media (max-height: 499px));
+
+/*
+ * Pinned scroll effects: a mouse on a laptop or desktop. Keep in step with
+ * PINNED_QUERY in components/sections/home/challenges/usePinnedTrack.ts.
+ */
+@custom-variant pinned (@media (min-width: 1024px) and (min-height: 620px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled));
+
+/* ---------------------------------------------------------------- tokens -- */
+
+/* `static` emits every token, so GSAP / Three.js can read them too. */
+@theme static {
+  /* Breakpoints: mobile is the default. sm/md/lg/xl do not exist. */
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 48rem; /* 768px */
+  --breakpoint-laptop: 64rem; /* 1024px */
+  --breakpoint-desktop: 90rem; /* 1440px */
+
+  /* Brand colours, sampled from the logo */
+  --color-ampy-navy-950: #001050;
+  --color-ampy-navy: #032778;
+  --color-ampy-royal: #0363cb;
+  --color-ampy-sky: #0090f0;
+  --color-ampy-cyan: #08d4d4; /* decorative only, never text on white */
+  --color-ampy-aqua: #0bebd8; /* decorative only, never text on white */
+  --color-ampy-gold: #eeab2b; /* accent only */
+  --color-ampy-gold-deep: #e08000;
+  --color-surface: #f4f8ff;
+  --color-border-soft: #e2ebf8;
+  --color-muted-ink: #4a5a7a;
+
+  /* Fluid type: 360px to 1440px */
+  --text-display: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
+  --text-display--line-height: 1.1;
+  --text-h2: clamp(2rem, 1.45rem + 2.4vw, 3.5rem);
+  --text-h2--line-height: 1.1;
+  --text-h3: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  --text-h3--line-height: 1.1;
+  --text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+  --text-lead--line-height: 1.6;
+
+  --shadow-soft: 0 20px 60px -20px rgb(3 39 120 / 0.18);
+  --shadow-lift: 0 30px 80px -24px rgb(3 99 203 / 0.28);
+}
+
+:root {
+  --gradient-brand: linear-gradient(
+    90deg,
+    #032778 0%,
+    #0363cb 35%,
+    #08d4d4 75%,
+    #0bebd8 100%
+  );
+  --gradient-brand-deep: linear-gradient(
+    135deg,
+    #001050 0%,
+    #032778 40%,
+    #0363cb 100%
+  );
+  /* Header height: anchor links stop this far below the top */
+  --header-h: 64px;
+
+  @variant tablet {
+    --header-h: 72px;
+  }
+
+  @variant laptop {
+    --header-h: 80px;
+  }
+
+  @variant desktop {
+    --header-h: 84px;
+  }
+
+  /* <MobileCTA>: 52px button + 24px padding + 1px border */
+  --cta-bar-h: calc(77px + env(safe-area-inset-bottom));
+
+  /* Hero headline: four lines on phones; on laptops it also fits the height. */
+  --text-hero: clamp(1.75rem, 9vw, 2.75rem);
+
+  @variant tablet {
+    --text-hero: 3.5rem;
+  }
+
+  @variant laptop {
+    --text-hero: clamp(2.75rem, min(4.4vw, 7.4svh), 4.75rem);
+  }
+
+  --section-y: clamp(4.5rem, 3rem + 6vw, 9rem);
+
+  /* shadcn/ui variables mapped to the brand */
+  --radius: 1.25rem;
+  --background: #ffffff;
+  --foreground: var(--color-ampy-navy);
+  --card: #ffffff;
+  --card-foreground: var(--color-ampy-navy);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-ampy-navy);
+  --primary: var(--color-ampy-royal);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-surface);
+  --secondary-foreground: var(--color-ampy-navy);
+  --muted: var(--color-surface);
+  --muted-foreground: var(--color-muted-ink);
+  --accent: var(--color-surface);
+  --accent-foreground: var(--color-ampy-navy);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: var(--color-border-soft);
+  --input: var(--color-border-soft);
+  --ring: var(--color-ampy-gold);
+}
+
+@theme inline {
+  /* next/font sets --font-display and --font-sans on <html> */
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+/* ------------------------------------------------------------------ base -- */
+
+@layer base {
+  html {
+    scroll-padding-top: var(--header-h);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* Sections focused by scrollToSection() */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  *,
+  ::before,
+  ::after {
+    @apply border-border outline-ring;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: clip; /* safety net only: fix the real cause of any overflow */
+
+    @variant laptop {
+      font-size: 1.0625rem;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  blockquote {
+    @apply font-display;
+    font-variation-settings: "SOFT" 50;
+    text-wrap: balance;
+  }
+
+  :is(.font-display, h1, h2, h3, blockquote) :is(em, i, .italic),
+  :is(.font-display, h1, h2, h3, blockquote).italic {
+    font-family: var(--font-display-italic);
+  }
+
+  ::selection {
+    background: rgb(8 212 212 / 0.3);
+    color: var(--color-ampy-navy);
+  }
+}
+
+/* ------------------------------------------------------------- utilities -- */
+
+@utility container-ampy {
+  @apply mx-auto w-full max-w-[1320px] px-5 tablet:px-8 laptop:px-12 desktop:max-w-[1440px] desktop:px-16;
+}
+
+@utility section-y {
+  padding-block: var(--section-y);
+}
+
+@utility bg-gradient-brand {
+  background-image: var(--gradient-brand);
+}
+
+@utility bg-gradient-brand-deep {
+  background-image: var(--gradient-brand-deep);
+}
+
+@utility text-gradient-brand {
+  background-image: var(--gradient-brand);
+  background-clip: text;
+  color: transparent;
+  /* Tight line-heights clip descenders (g, y), so extend the paint area. */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+
+@utility glass {
+  @apply border border-border-soft bg-white/70 backdrop-blur-xl;
+}
+
+@utility hairline-gradient {
+  height: 1px;
+  border: 0;
+  background-image: var(--gradient-brand);
+}
+
+/* Safe areas, for the sticky header and the bottom CTA bar */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ---------------------------------------------------------------- motion -- */
+
+/* <Marquee>. `inline`, so each marquee's own --marquee-duration applies. */
+@theme inline {
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+}
+
+/*
+ * <Reveal trigger="load">. Pure CSS, so it needs no JavaScript: hidden while the
+ * preloader plays (see loaderScript.ts), then it rises.
+ */
+[data-reveal="load"] {
+  animation: reveal-load 0.7s cubic-bezier(0.22, 1, 0.36, 1)
+    var(--reveal-delay, 0s) backwards;
+  --reveal-y: 16px;
+
+  @variant tablet {
+    --reveal-y: 24px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    --reveal-y: 0px;
+  }
+}
+html[data-loader="full"] [data-reveal="load"] {
+  animation: none;
+  opacity: var(--reveal-opacity, 0.01);
+}
+/* 0.01, not 0: browsers ignore fully transparent text for LCP. */
+@keyframes reveal-load {
+  from {
+    opacity: var(--reveal-opacity, 0.01);
+    translate: 0 var(--reveal-y);
+  }
+}
+
+/* Slow shimmer on the hero's gradient words. */
+@media (prefers-reduced-motion: no-preference) {
+  .gradient-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      #032778,
+      #0363cb 20%,
+      #08d4d4 50%,
+      #0363cb 80%,
+      #032778
+    );
+    background-size: 200% 100%;
+    animation: gradient-shimmer 6s linear infinite;
+  }
+}
+@keyframes gradient-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@theme {
+  --animate-hero-float: hero-float 7s ease-in-out infinite;
+  --animate-scroll-cue: scroll-cue 1.8s ease-in-out infinite;
+  --animate-twinkle: twinkle 2.6s ease-in-out infinite;
+
+  @keyframes twinkle {
+    50% {
+      scale: 1.2;
+      rotate: 22deg;
+    }
+  }
+
+  @keyframes hero-float {
+    50% {
+      translate: 0 -12px;
+    }
+  }
+  @keyframes scroll-cue {
+    50% {
+      translate: 0 12px;
+    }
+  }
+}
+
+/* SplitText masks clip at the line box: leave room for descenders. */
+.split-line-mask,
+.split-word-mask {
+  padding: 0 0.1em 0.2em;
+  margin: 0 -0.1em -0.2em; /* bottom only: opposite margins would collapse */
+}
+
+/*
+ * Lenis clips <html> while stopped. Radix already locks <body> for dialogs and
+ * sheets, and both at once break the sticky header and make the page jump.
+ */
+html.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: visible;
 }

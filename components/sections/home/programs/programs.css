@@ -1,0 +1,171 @@
+/* ---------------------------------------------------------------- layout -- */
+
+.programs-list {
+  display: grid;
+  gap: 20px;
+}
+.programs-item {
+  position: relative;
+}
+
+.programs-dots {
+  display: none;
+}
+/* Tablets up to 899px: a row that swipes and snaps, with the next card peeking. */
+@media (min-width: 48rem) and (max-width: 899.98px) {
+  .programs-dots {
+    display: flex;
+  }
+  .programs-scroller {
+    container-type: inline-size;
+    margin-inline: -2rem; /* out to the screen edges */
+    padding-block: 12px 24px; /* room for shadows */
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2rem;
+    scrollbar-width: none;
+  }
+  .programs-list {
+    display: flex;
+    width: max-content;
+    padding-inline: 2rem;
+  }
+  .programs-item {
+    width: 78cqw;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+@media (min-width: 900px) {
+  .programs-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (min-width: 64rem) {
+  .programs-list {
+    gap: 24px;
+  }
+}
+@media (min-width: 90rem) {
+  .programs-list {
+    max-width: 1280px;
+    margin-inline: auto;
+    gap: 32px;
+  }
+}
+
+/* ------------------------------------------------------------------ card -- */
+
+.program-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 32px 24px 24px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--tint);
+  box-shadow: var(--shadow-soft);
+  transition:
+    translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.2s ease,
+    box-shadow 0.35s ease;
+}
+@media (min-width: 48rem) {
+  .program-card {
+    padding: 40px 32px 32px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1279.98px) {
+  .program-card {
+    padding: 32px 20px 20px;
+  }
+}
+@media (min-width: 90rem) {
+  .program-card {
+    padding: 52px 40px 40px;
+  }
+}
+
+/* Top accent */
+.program-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--from), var(--to));
+}
+
+/* Moving gradient border, on hover */
+.program-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 2px;
+  border-radius: inherit;
+  background: linear-gradient(
+      90deg,
+      #032778,
+      #0363cb,
+      #08d4d4,
+      #0bebd8,
+      #08d4d4,
+      #0363cb,
+      #032778
+    )
+    0 0 / 200% 100%;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.program-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(135deg, var(--from), var(--to)) border-box;
+  color: var(--color-ampy-royal);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .program-card:hover {
+    translate: 0 -8px;
+    box-shadow: var(--shadow-lift);
+  }
+  .program-card:hover::before {
+    opacity: 1;
+    animation: program-border 3s linear infinite;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .program-card:active {
+    scale: 0.985;
+  }
+}
+@keyframes program-border {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .program-card,
+  .program-card:hover {
+    translate: none;
+    scale: none;
+  }
+  .program-card:hover::before {
+    animation: none;
+  }
+}

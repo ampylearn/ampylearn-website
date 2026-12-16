@@ -1,0 +1,156 @@
+/* Keep the staircase query in step with the `pinned` variant in globals.css. */
+
+/* ------------------------------------------------------------- numerals -- */
+
+.step-numeral {
+  font-size: 64px;
+  line-height: 0.95;
+  margin-bottom: 8px;
+}
+.step-numeral-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(3 99 203 / 0.35);
+}
+.step-numeral-fill {
+  opacity: 0;
+  background-image: linear-gradient(120deg, #032778, #0363cb 45%, #08d4d4);
+  transition: opacity 0.6s ease;
+}
+.step-item[data-active="true"] .step-numeral-fill {
+  opacity: 1;
+}
+
+.step-title {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+@media (min-width: 48rem) {
+  .step-title {
+    font-size: 1.5rem;
+  }
+}
+
+/* ------------------------------------------------------- cards and nodes -- */
+
+.step-card {
+  transition: box-shadow 0.6s ease;
+}
+.step-item[data-active="true"] .step-card {
+  box-shadow:
+    0 0 0 1px rgb(8 212 212 / 0.3),
+    0 20px 60px -16px rgb(3 99 203 / 0.28);
+}
+
+.step-node {
+  border: 2px solid #0363cb;
+  background: #fff;
+  color: var(--color-ampy-navy);
+  transition:
+    background-color 0.5s ease,
+    border-color 0.5s ease,
+    box-shadow 0.5s ease;
+}
+.step-item[data-active="true"] .step-node {
+  border-color: var(--color-ampy-gold);
+  background: var(--color-ampy-gold);
+  box-shadow: 0 0 0 6px rgb(238 171 43 / 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-item .step-numeral-fill {
+    opacity: 1;
+  }
+  .step-item .step-node {
+    border-color: var(--color-ampy-gold);
+    background: var(--color-ampy-gold);
+  }
+}
+
+/* ------------------------------------------------------------ staircase -- */
+
+@media (min-width: 1024px) and (min-height: 620px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .steps-stage {
+    --rise: clamp(44px, 11svh, 130px);
+    --numeral: 96px;
+    --cta-room: 92px;
+  }
+  .steps-heading {
+    top: clamp(20px, 6svh, 72px);
+    max-width: min(60%, 760px);
+  }
+  .steps-cta {
+    bottom: calc((var(--cta-room) - 52px) / 2);
+  }
+
+  .steps-list {
+    min-height: calc((100svh - var(--header-h)) * 0.68);
+  }
+  .step-item {
+    margin-top: calc((2 - var(--index)) * var(--rise));
+    padding: 12px;
+    border-top-left-radius: 24px;
+    background: linear-gradient(#dcebfd, #edf5ff 70%);
+    border-left: 1px solid rgb(3 99 203 / 0.12);
+
+    &:last-child {
+      padding-bottom: var(--cta-room);
+      border-top-right-radius: 24px;
+    }
+  }
+
+  .step-card {
+    padding: 20px 22px;
+  }
+  .step-numeral {
+    font-size: var(--numeral);
+    margin-bottom: 10px;
+  }
+  .step-title {
+    font-size: 1.375rem;
+  }
+  .step-body {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .steps-edge {
+    filter: drop-shadow(0 0 5px rgb(8 212 212 / 0.6));
+  }
+
+  @media (min-width: 90rem) {
+    .steps-stage {
+      --numeral: 120px;
+    }
+    .step-card {
+      padding: 24px 28px;
+    }
+    .step-title {
+      font-size: 1.625rem;
+    }
+    .step-body {
+      font-size: 1.0625rem;
+    }
+  }
+  @media (max-height: 700px) {
+    .steps-stage {
+      --numeral: 72px;
+      --cta-room: 72px;
+    }
+    .steps-heading h2 {
+      font-size: 2.25rem;
+    }
+    .step-card {
+      padding: 12px 18px;
+    }
+    .step-numeral {
+      margin-bottom: 2px;
+    }
+    .step-title {
+      font-size: 1.1875rem;
+    }
+    .step-body {
+      margin-top: 4px;
+      font-size: 0.9375rem;
+      line-height: 1.4;
+    }
+  }
+}

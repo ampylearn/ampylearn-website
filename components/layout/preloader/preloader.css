@@ -1,0 +1,230 @@
+/* Pure CSS state, so it is right on the very first paint, before any JS.
+   <html data-loader="full | skip | done"> is set by loaderScript.ts. */
+
+#ampy-preloader {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+  /* If JavaScript dies after this point, the page still appears. */
+  animation: pl-failsafe 0s 10s forwards;
+
+  --emblem: min(56vw, 34dvh, 220px);
+  --word: min(84vw, 360px);
+}
+
+html[data-loader="full"] {
+  scrollbar-gutter: stable; /* no shift when the scrollbar returns */
+
+  #ampy-preloader {
+    display: block;
+  }
+
+  body {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-loader="full"] [data-header-logo] {
+    opacity: 0; /* the loader's wordmark lands here */
+  }
+}
+
+@keyframes pl-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 48rem) {
+  #ampy-preloader {
+    --emblem: min(36vw, 32dvh, 280px);
+    --word: min(68vw, 520px);
+  }
+}
+@media (min-width: 64rem) {
+  #ampy-preloader {
+    --emblem: min(24vw, 34dvh, 300px);
+    --word: min(46vw, 600px);
+  }
+}
+@media (min-width: 90rem) {
+  #ampy-preloader {
+    --emblem: min(22vw, 34dvh, 340px);
+    --word: min(42vw, 680px);
+  }
+}
+@media (max-height: 500px) {
+  #ampy-preloader {
+    --emblem: min(40dvh, 160px);
+    --word: min(60vw, 120dvh);
+  }
+}
+
+.pl-bg {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+}
+
+.pl-stage {
+  position: absolute;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* oversized children must not stretch it */
+  place-items: center;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.pl-aura {
+  width: calc(var(--emblem) * 2.4);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgb(8 212 212 / 0.1), transparent);
+  opacity: 0;
+}
+
+.pl-emblem,
+.pl-word {
+  position: relative;
+  isolation: isolate;
+
+  > img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    opacity: 0;
+  }
+}
+.pl-emblem {
+  width: var(--emblem);
+  aspect-ratio: 1;
+}
+.pl-fly,
+.pl-word {
+  width: var(--word);
+  aspect-ratio: 1600 / 533;
+}
+
+/* Climb reveal: the opaque end of the mask sweeps in from the bottom left. */
+html[data-loader="full"] .pl-emblem > img {
+  --mask: linear-gradient(225deg, transparent 40%, #000 60%);
+  --mask-x: 100%;
+  --mask-y: 0%;
+  -webkit-mask: var(--mask) var(--mask-x) var(--mask-y) / 300% 300% no-repeat;
+  mask: var(--mask) var(--mask-x) var(--mask-y) / 300% 300% no-repeat;
+}
+
+/* Morph: the wordmark grows out of the climber's head. */
+@property --reveal {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -8%;
+}
+html[data-loader="full"] .pl-word > img {
+  --mask: radial-gradient(
+    circle at var(--head-x) var(--head-y),
+    #000 var(--reveal),
+    transparent calc(var(--reveal) + 8%)
+  );
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+}
+
+/* ------------------------------------------------------------- overlays -- */
+
+.pl-glow,
+.pl-flare,
+.pl-dot {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pl-glow {
+  z-index: -1; /* behind the artwork: never tints it */
+  width: var(--size);
+  aspect-ratio: 1;
+  margin: calc(var(--size) / -2);
+  background: radial-gradient(closest-side, #eeab2b, transparent);
+}
+
+.pl-flare {
+  width: 44%;
+  aspect-ratio: 1;
+  margin: -22%;
+}
+
+.pl-dot {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 20%, #eeab2b 45%, transparent);
+  box-shadow: 0 0 14px 4px rgb(238 171 43 / 0.55);
+}
+
+.pl-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  overflow: visible;
+}
+
+.pl-shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  mix-blend-mode: screen;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.pl-band {
+  position: absolute;
+}
+.pl-band-sweep {
+  inset: -50% auto -50% 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+}
+.pl-band-rise {
+  inset: 0 0 auto;
+  height: 16%;
+  background: linear-gradient(transparent, #fff, transparent);
+}
+
+.pl-skip {
+  position: absolute;
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--color-muted-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+}
+@media (max-width: 47.99rem) {
+  .pl-skip {
+    right: auto;
+    left: 50%;
+    margin-left: -32px;
+  }
+}

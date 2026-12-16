@@ -1,0 +1,238 @@
+/* The `pinned` variant (a mouse on a laptop or desktop) is in globals.css. */
+.challenge-track {
+  --card-w: min(78vw, 980px);
+  --card-h: min(72svh, 600px, 100svh - var(--header-h) - 112px);
+}
+@media (min-width: 90rem) {
+  .challenge-track {
+    --card-w: min(70vw, 1120px);
+    --card-h: min(70svh, 640px, 100svh - var(--header-h) - 112px);
+  }
+}
+
+/* Below the header, or at the top once the header has slid away. */
+.sticky-steps {
+  top: calc(var(--header-h) + 8px);
+  transition: top 0.3s ease;
+}
+html[data-header-hidden] .sticky-steps {
+  top: calc(env(safe-area-inset-top) + 12px);
+}
+
+/* ---------------------------------------------------------------- card -- */
+
+.challenge-card {
+  scroll-margin-top: 80px;
+}
+
+.challenge-number {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(3 99 203 / 0.25);
+}
+
+.challenge-title {
+  /* The brand gradient, cut off before aqua, which is too pale to read. */
+  background: linear-gradient(90deg, #032778, #0363cb 45%, #0090f0);
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+
+.challenge-art {
+  background: linear-gradient(160deg, #f4f8ff, #eefbfd);
+}
+
+/* Short laptop screens */
+@media (min-width: 64rem) and (max-height: 740px) {
+  .challenge-card .challenge-body {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+}
+
+.challenge-solution {
+  box-shadow: var(--shadow-lift);
+}
+.challenge-solution::before {
+  /* 1px gradient border */
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--gradient-brand);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------- pendulum length slider -- */
+
+.lbd-range {
+  /* 44px to touch, 24px to look at. */
+  --thumb: radial-gradient(
+    circle,
+    #0363cb 0 8px,
+    #fff 8.5px 11px,
+    rgb(3 39 120 / 0.2) 11.5px 12px,
+    transparent 12.5px
+  );
+  --rail: linear-gradient(90deg, #032778, #0363cb, #08d4d4);
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.lbd-range:active {
+  cursor: grabbing;
+}
+.lbd-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--rail);
+}
+.lbd-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  margin-top: -19px;
+  background: var(--thumb);
+}
+.lbd-range::-moz-range-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--rail);
+}
+.lbd-range::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: var(--thumb);
+}
+
+/* ------------------------------------------------------ the switch-on -- */
+
+/*
+ * Everything is drawn in its final, "solved" state. Only with JavaScript and
+ * motion allowed does a card start unsolved.
+ */
+.spot-beam {
+  transform-origin: 160px 8px;
+  transform: rotate(-24deg);
+}
+.spot-lectern {
+  opacity: 0.45;
+}
+.spot-halo {
+  opacity: 0.16;
+}
+.dots-classmate {
+  opacity: 0;
+}
+.dots-pupil {
+  transform: translateX(-46px);
+}
+.dots-educator {
+  transform: translateX(6px);
+}
+.dots-bubble {
+  transform-origin: 114px 86px;
+}
+.blocks-leaning {
+  transform-origin: 258px 130px;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .challenge-solution {
+    transition:
+      opacity 0.6s ease,
+      filter 0.6s ease,
+      scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-active="true"] .challenge-solution {
+    transition-delay: 0.3s;
+  }
+  [data-active="false"] .challenge-solution {
+    opacity: 0.35;
+    filter: saturate(0);
+    scale: 0.97;
+  }
+  [data-active="true"] .challenge-star {
+    animation: challenge-twinkle 2.4s 0.6s ease-in-out infinite;
+  }
+
+  .connector-line,
+  .connector-head,
+  .challenge-art :is(g, path, circle, rect, svg) {
+    transition: 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-property: transform, opacity, stroke-dashoffset, filter;
+  }
+  [data-active="true"] .challenge-art :is(g, path, circle, rect, svg) {
+    transition-delay: 0.6s;
+  }
+  .connector-line,
+  .dots-line {
+    stroke-dasharray: 1;
+  }
+
+  [data-active="true"] .dots-classmate {
+    transform: translate(var(--dx), var(--dy));
+  }
+  [data-active="true"] .blocks-missing {
+    filter: drop-shadow(0 0 8px rgb(238 171 43 / 0.8));
+  }
+
+  [data-active="false"] {
+    .connector-line,
+    .dots-line {
+      stroke-dashoffset: 1;
+    }
+    .connector-head,
+    .spot-halo,
+    .dots-line,
+    .dots-educator,
+    .dots-bubble,
+    .blocks-missing {
+      opacity: 0;
+    }
+    .spot-beam {
+      transform: rotate(24deg);
+    }
+    .spot-lectern,
+    .dots-classmate {
+      opacity: 1;
+    }
+    .spot-pupil {
+      opacity: 0.4;
+    }
+    .ice-rise {
+      transform: translateY(118px);
+    }
+    .dots-pupil {
+      transform: none;
+    }
+    .dots-educator {
+      transform: translateX(50px);
+    }
+    .dots-bubble {
+      transform: scale(0.4);
+    }
+    .blocks-leaning {
+      transform: rotate(5deg);
+    }
+    .blocks-missing {
+      transform: translateX(-110px);
+    }
+  }
+}
+
+@keyframes challenge-twinkle {
+  50% {
+    scale: 1.25;
+    rotate: 22deg;
+  }
+}

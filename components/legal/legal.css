@@ -1,0 +1,68 @@
+/* Legal pages get printed and saved as PDF: only the document, black on white. */
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+
+  body:has(.legal-page) {
+    > :not(main) {
+      display: none !important;
+    }
+    > main {
+      padding: 0 !important;
+    }
+  }
+
+  .legal-page,
+  .legal-page * {
+    border-color: #999 !important;
+    background: none !important;
+    color: #000 !important;
+    text-decoration-color: #000 !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    box-shadow: none !important;
+  }
+  .legal-page {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .legal-page :is(p, li, .legal-note) {
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+  .legal-page li::marker {
+    color: #000;
+  }
+  .legal-page h1 {
+    font-size: 22pt !important;
+  }
+  .legal-page h2 {
+    font-size: 15pt !important;
+  }
+  .legal-page h3 {
+    font-size: 12.5pt !important;
+  }
+  .legal-page .legal-grid,
+  .legal-page .legal-grid > * {
+    display: block;
+    max-width: none;
+  }
+
+  .legal-page :is(h1, h2, h3) {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+  .legal-page :is(li, .legal-note) {
+    break-inside: avoid;
+  }
+  .legal-page p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .legal-page a[data-print-url]::after {
+    content: " (" attr(data-print-url) ")";
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+}

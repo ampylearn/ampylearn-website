@@ -1,3 +1,5 @@
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
+
 import { gsap } from "@/lib/gsap";
 
 import { EMBLEM, WORDMARK } from "./anchors";
@@ -10,6 +12,9 @@ import {
   smoothPath,
   type Box,
 } from "./transforms";
+
+// Only the loader moves along a path.
+gsap.registerPlugin(MotionPathPlugin);
 
 export type LoaderMode = "full" | "reduced";
 

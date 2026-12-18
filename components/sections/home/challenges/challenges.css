@@ -31,8 +31,9 @@ html[data-header-hidden] .sticky-steps {
 }
 
 .challenge-title {
-  /* The brand gradient, cut off before aqua, which is too pale to read. */
-  background: linear-gradient(90deg, #032778, #0363cb 45%, #0090f0);
+  /* The brand gradient, cut off before cyan: 21px on phones is not large
+     text, so even its lightest blue is 4.5:1 or more (5.1 on white). */
+  background: linear-gradient(90deg, #032778, #0363cb 45%, #0070c8);
   background-clip: text;
   color: transparent;
   padding-bottom: 0.15em;

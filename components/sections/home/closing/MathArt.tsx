@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useAppStore } from "@/lib/store";
 
 const n = (value: number) => value.toFixed(1);
 
@@ -38,6 +39,11 @@ const ARCS = Array.from({ length: 6 }, (_, i) => {
 /** Faint line art, a nod to Ramanujan's notebooks. Drifts while on screen. */
 export function MathArt() {
   const ref = useRef<SVGSVGElement>(null);
+  /** Drifts only while on screen and not paused by the footer switch. */
+  const drift = useRef<{ timeline: gsap.core.Timeline; onScreen: boolean }>(
+    undefined,
+  );
+  const paused = useAppStore((state) => state.animationsPaused);
 
   useGSAP(
     () => {
@@ -62,12 +68,23 @@ export function MathArt() {
           trigger: ref.current,
           start: "top bottom",
           end: "bottom top",
-          onToggle: ({ isActive }) => tl.paused(!isActive),
+          onToggle: ({ isActive }) => {
+            drift.current = { timeline: tl, onScreen: isActive };
+            tl.paused(!isActive || useAppStore.getState().animationsPaused);
+          },
         });
+        return () => {
+          drift.current = undefined;
+        };
       });
     },
     { scope: ref },
   );
+
+  useEffect(() => {
+    const current = drift.current;
+    if (current) current.timeline.paused(paused || !current.onScreen);
+  }, [paused]);
 
   return (
     <svg

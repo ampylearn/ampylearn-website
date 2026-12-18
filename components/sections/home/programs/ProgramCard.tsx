@@ -1,7 +1,7 @@
 "use client";
 
 import { Atom, Route, Sprout, type LucideIcon } from "lucide-react";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import type { CSSProperties } from "react";
 
 import { BookingTrigger } from "@/components/booking/BookingTrigger";
@@ -22,12 +22,12 @@ export function ProgramCard({ band }: { band: ProgramBand }) {
   const { icon: Icon, from, to, tint } = LOOKS[band.id];
 
   return (
-    <motion.article
+    <m.article
       className="program-card"
       style={{ "--from": from, "--to": to, "--tint": tint } as CSSProperties}
       whileHover="hover"
     >
-      <motion.div
+      <m.div
         aria-hidden
         className="program-icon"
         style={{ transformPerspective: 600 }}
@@ -35,8 +35,8 @@ export function ProgramCard({ band }: { band: ProgramBand }) {
         transition={{ duration: 1.2, ease: "easeInOut" }}
       >
         <Icon className="size-7" />
-      </motion.div>
-      <h3 className="mt-5 text-[2rem] leading-tight font-semibold whitespace-nowrap min-[900px]:max-laptop:text-[1.625rem] laptop:max-desktop:text-[1.875rem] desktop:text-[2.5rem]">
+      </m.div>
+      <h3 className="mt-5 text-[2rem] leading-tight font-semibold text-balance min-[900px]:max-laptop:text-[1.625rem] laptop:max-desktop:text-[1.875rem] desktop:text-[2.5rem]">
         {band.grades}
       </h3>
       <p className="mt-3 w-fit rounded-2xl bg-white px-3.5 py-1.5 text-[0.9375rem] leading-snug font-semibold text-ampy-royal">
@@ -49,6 +49,6 @@ export function ProgramCard({ band }: { band: ProgramBand }) {
         className="mt-auto block"
         buttonClassName="h-auto min-h-12 w-full px-3 py-2 leading-tight text-balance whitespace-normal"
       />
-    </motion.article>
+    </m.article>
   );
 }

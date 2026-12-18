@@ -2,7 +2,8 @@
 
 import { useRef } from "react";
 
-import { gsap, SplitText, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { SplitText } from "@/lib/gsapSplit";
 
 /** The quote, revealed line by line. */
 export function ClosingQuote({

@@ -1,7 +1,7 @@
 "use client";
 
 import { Award, DraftingCompass, Users, type LucideIcon } from "lucide-react";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 
 import { StaggerItem } from "@/components/motion/Stagger";
 import { TiltCard } from "@/components/motion/TiltCard";
@@ -49,7 +49,7 @@ export function TeamCard({ team }: { team: TeamEntry }) {
             <h4 className="font-display text-[1.375rem] leading-tight font-semibold text-balance laptop:flex laptop:min-h-[3lh] laptop:items-end min-[80rem]:min-h-[2lh] desktop:text-[1.5rem]">
               {team.name}
             </h4>
-            <motion.div
+            <m.div
               aria-hidden
               className="mt-4 mb-4 hairline-gradient origin-left"
               variants={{

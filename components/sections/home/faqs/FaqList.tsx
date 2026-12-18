@@ -2,7 +2,7 @@
 
 import "./faqs.css";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { Accordion as AccordionPrimitive } from "radix-ui";
 import { useRef, useState } from "react";
 
@@ -73,7 +73,7 @@ export function FaqList({ items }: { items: Faq[] }) {
 
 function PlusIcon({ open }: { open: boolean }) {
   return (
-    <motion.svg
+    <m.svg
       aria-hidden
       viewBox="0 0 24 24"
       className="size-7 shrink-0 rounded-full bg-surface text-ampy-royal"
@@ -86,6 +86,6 @@ function PlusIcon({ open }: { open: boolean }) {
       transition={{ type: "spring", duration: 0.45, bounce: 0.35 }}
     >
       <path d="M12 6.5 V17.5 M6.5 12 H17.5" />
-    </motion.svg>
+    </m.svg>
   );
 }

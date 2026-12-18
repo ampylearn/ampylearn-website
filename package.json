@@ -5,14 +5,21 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:strict": "node scripts/build-strict.mjs",
+    "analyze": "next analyze",
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "check:content": "tsx scripts/check-content.ts",
+    "check:team-source": "tsx scripts/check-team-source.mjs",
+    "audit:content": "tsx scripts/audit-content.mjs",
     "brand:prepare": "node scripts/prepare-logo-assets.mjs",
     "brand:verify": "node scripts/verify-logo-fidelity.mjs",
     "hero:fallback": "node scripts/prepare-hero-fallback.mjs",
+    "test:leads": "tsx --test lib/leads/leads.test.ts",
+    "test:a11y": "playwright test a11y",
+    "test:visual": "playwright test visual",
     "test:preloader": "tsx --test components/layout/preloader/transforms.test.ts"
   },
   "dependencies": {
@@ -20,7 +27,6 @@
     "@hookform/resolvers": "^7.0.13",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "@react-three/postprocessing": "^3.2.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "gsap": "^3.15.1",
@@ -40,6 +46,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -47,6 +55,7 @@
     "@types/three": "^0.187.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "pdf-parse": "^2.4.5",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "sharp": "^0.35.6",

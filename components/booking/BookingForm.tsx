@@ -2,8 +2,16 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import { animate, motion } from "motion/react";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { animate } from "motion/react";
+import * as m from "motion/react-m";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import {
   useForm,
   useFormState,
@@ -43,11 +51,14 @@ import {
 } from "./schema";
 import { SubjectChips } from "./SubjectChips";
 import { SuccessState } from "./SuccessState";
+import { Turnstile, type TurnstileHandle } from "./Turnstile";
 
 const { fields, ui, messages } = booking;
 
 /** Two-step mode: what is on the first step. */
 const STEP_1: BookingField[] = ["parentName", "phone"];
+
+const noSubscribe = () => () => {};
 
 const DEFAULTS: BookingValues = {
   parentName: "",
@@ -69,6 +80,12 @@ type BookingFormProps = {
   gradeBand?: BookingPrefill["gradeBand"];
   /** Phones: two short steps instead of one long form. */
   twoStep?: boolean;
+  /**
+   * Before hydration, when twoStep is not known yet: CSS shows phones the
+   * first step already (globals.css, .form-steps-pending), so that nothing
+   * jumps when JavaScript decides. For /book.
+   */
+  phoneStepsBeforeHydration?: boolean;
   /** Phones: the fields scroll above a fixed submit bar. Needs a flex column. */
   sheet?: boolean;
   /** Focus the first field, unless that would open a touch keyboard. */
@@ -82,6 +99,7 @@ type BookingFormProps = {
 export function BookingForm({
   gradeBand,
   twoStep = false,
+  phoneStepsBeforeHydration = false,
   sheet = false,
   autoFocus = false,
   onDirtyChange,
@@ -91,11 +109,20 @@ export function BookingForm({
   const formRef = useRef<HTMLFormElement>(null);
   const honeypot = useRef<HTMLInputElement>(null);
   const openedAt = useRef(0);
+  const turnstile = useRef<TurnstileHandle>(null);
   const busy = useRef(false);
   const subjectsLabel = useId();
   const [step, setStep] = useState(0);
+  const hydrated = useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+  const pending = phoneStepsBeforeHydration && !hydrated;
   const [direction, setDirection] = useState(0);
   const [status, setStatus] = useState("");
+  /** For screen readers, after the status: which fields need attention. */
+  const [errorLabels, setErrorLabels] = useState<string[]>([]);
   const [done, setDone] = useState(false);
 
   const form = useForm<BookingValues>({
@@ -133,6 +160,7 @@ export function BookingForm({
 
   const goTo = (next: number) => {
     setStatus("");
+    setErrorLabels([]);
     setDirection(next > step ? 1 : -1);
     setStep(next);
   };
@@ -140,7 +168,13 @@ export function BookingForm({
   const showErrors = (errors: BookingField[], message: string) => {
     // Cleared first, so that the same message is announced again.
     setStatus("");
-    requestAnimationFrame(() => setStatus(message));
+    const labels = FIELD_ORDER.filter((field) => errors.includes(field)).map(
+      (field) => fields[field].label,
+    );
+    requestAnimationFrame(() => {
+      setStatus(message);
+      setErrorLabels(labels);
+    });
 
     const first = FIELD_ORDER.find((field) => errors.includes(field));
     const item = formRef.current?.querySelector<HTMLElement>(
@@ -168,14 +202,17 @@ export function BookingForm({
 
   const onValid = async (values: BookingValues) => {
     setStatus("");
+    setErrorLabels([]);
     // People are never told off for being fast (autofill): just wait.
     const wait = MIN_FILL_MS + 200 - (Date.now() - openedAt.current);
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
 
+    const turnstileToken = await turnstile.current?.getToken();
     const result = await bookSession({
       ...values,
       company: honeypot.current?.value ?? "",
       elapsedMs: Date.now() - openedAt.current,
+      turnstileToken,
       source: location.pathname,
     }).catch((): BookingResult => ({ ok: false, message: messages.failed }));
 
@@ -186,6 +223,7 @@ export function BookingForm({
       return;
     }
 
+    turnstile.current?.reset();
     const errors = Object.entries(result.fieldErrors ?? {}) as [
       BookingField,
       string,
@@ -219,7 +257,11 @@ export function BookingForm({
         noValidate
         method="post" // never puts details in the URL, even before hydration
         onSubmit={onSubmit}
-        className={cn("relative", sheet && "flex min-h-0 flex-1 flex-col")}
+        className={cn(
+          "relative",
+          sheet && "flex min-h-0 flex-1 flex-col",
+          pending && "form-steps-pending",
+        )}
         onFocus={({ target }) => {
           // Phones: clear of the on-screen keyboard, once it has opened.
           if (!target.matches("input, textarea")) return;
@@ -249,14 +291,14 @@ export function BookingForm({
               "min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain px-5 pt-1 pb-6",
           )}
         >
-          {twoStep && (
+          {(twoStep || pending) && (
             <div
               role="progressbar"
               aria-label={ui.progress}
               aria-valuemin={1}
               aria-valuemax={2}
               aria-valuenow={step + 1}
-              className="mb-6 flex gap-2"
+              className={cn("mb-6 flex gap-2", pending && "tablet:hidden")}
             >
               {[0, 1].map((segment) => (
                 <div
@@ -274,7 +316,7 @@ export function BookingForm({
             </div>
           )}
 
-          <motion.div
+          <m.div
             key={twoStep ? step : "all"}
             initial={
               direction === 0 ? false : { x: direction * 48, opacity: 0 }
@@ -385,6 +427,7 @@ export function BookingForm({
                     </FormControl>
                     <p
                       aria-hidden
+                      data-generated
                       className="text-right text-xs text-muted-ink"
                     >
                       {challenge.length}/{CHALLENGE_MAX}
@@ -394,7 +437,8 @@ export function BookingForm({
                 )}
               />
             )}
-          </motion.div>
+          </m.div>
+          <Turnstile ref={turnstile} />
         </div>
 
         <div
@@ -413,6 +457,9 @@ export function BookingForm({
             )}
           >
             {status}
+            {status && errorLabels.length > 0 && (
+              <span className="sr-only"> {errorLabels.join(", ")}.</span>
+            )}
           </p>
           <div className="flex gap-3">
             {twoStep && step === 1 && (
@@ -434,7 +481,16 @@ export function BookingForm({
               className="h-auto min-h-13 min-w-0 flex-1 rounded-xl px-3 py-2 text-base leading-tight text-balance whitespace-normal disabled:opacity-80"
             >
               {isSubmitting && <Loader2 aria-hidden className="animate-spin" />}
-              {twoStep && step === 0 ? ui.next : booking.submit}
+              {pending ? (
+                <>
+                  <span className="tablet:hidden">{ui.next}</span>
+                  <span className="max-tablet:hidden">{booking.submit}</span>
+                </>
+              ) : twoStep && step === 0 ? (
+                ui.next
+              ) : (
+                booking.submit
+              )}
               {isSubmitting && <span className="sr-only">{ui.sending}</span>}
             </Button>
           </div>

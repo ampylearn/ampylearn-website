@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import { useInViewport } from "@/hooks/useInViewport";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useLoopsPaused } from "@/hooks/useLoopsPaused";
 
 const GRAVITY = 9.81;
 const SWING = 24; // degrees either side
@@ -28,7 +28,8 @@ export function LbdMiniSim({
   const phase = useRef(0);
   const [length, setLength] = useState(0.8);
   const inViewport = useInViewport(root);
-  const reduced = useReducedMotion();
+  // Reduced motion, or the footer's "Pause animations".
+  const reduced = useLoopsPaused();
   const running = inViewport && active && !reduced;
 
   useEffect(() => {
@@ -80,7 +81,12 @@ export function LbdMiniSim({
       <div className="flex w-[48%] min-w-0 flex-col justify-center pr-4">
         <div className="flex items-baseline justify-between gap-2 text-sm font-semibold">
           <label htmlFor={id}>Length</label>
-          <span aria-hidden className="text-muted-ink tabular-nums">
+          {/* data-generated: a live reading, not copy (npm run audit:content). */}
+          <span
+            data-generated
+            aria-hidden
+            className="text-muted-ink tabular-nums"
+          >
             {length.toFixed(1)} m
           </span>
         </div>
@@ -97,6 +103,7 @@ export function LbdMiniSim({
           onPointerDown={(event) => event.stopPropagation()}
         />
         <output
+          data-generated
           htmlFor={id}
           aria-live="off"
           className="text-sm font-semibold text-ampy-royal tabular-nums"

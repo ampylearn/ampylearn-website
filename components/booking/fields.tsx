@@ -29,7 +29,7 @@ const { fields, ui } = booking;
 
 /** The look shared by every input. */
 export const CONTROL =
-  "h-12 rounded-xl border bg-white aria-invalid:ring-[3px]";
+  "h-12 rounded-xl border border-input bg-white aria-invalid:ring-[3px]";
 
 type BookingFormApi = ReturnType<typeof useForm<BookingValues>>;
 

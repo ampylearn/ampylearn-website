@@ -50,7 +50,7 @@ export function ProgressSteps({
           <span
             aria-hidden
             className={cn(
-              "relative block w-full overflow-hidden bg-border-soft",
+              "relative block w-full overflow-hidden bg-control",
               mini ? "rounded-[3px]" : "rounded-md",
             )}
             style={{ height: mini ? 5 + index * 4 : 10 + index * 9 }}

@@ -1,12 +1,18 @@
+import { Mail, MessageCircle, Phone, type LucideIcon } from "lucide-react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Fragment } from "react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Swoosh } from "@/components/brand/motifs";
+import { SOCIAL_NAMES, SocialIcon } from "@/components/contact/SocialIcon";
+import { PauseAnimations } from "@/components/layout/PauseAnimations";
 import { navItems } from "@/content/navigation";
 import { site } from "@/content/site";
 import type { NavItem } from "@/content/types";
+import { readablePhone, whatsappUrl } from "@/lib/contact";
+
+const NEW_TAB = { target: "_blank", rel: "noopener" };
 
 export function Footer() {
   return (
@@ -73,6 +79,7 @@ export function Footer() {
         <div className="mt-12 flex flex-col items-center gap-3 border-t border-white/10 pt-6 text-center text-sm laptop:flex-row-reverse laptop:justify-between laptop:text-left">
           <p className="text-balance">{site.footerLegal}</p>
           <Copyright />
+          <PauseAnimations />
         </div>
       </div>
       <div className="pb-safe" />
@@ -96,30 +103,68 @@ function FooterLink({ label, href }: NavItem) {
 /** Renders nothing until the client supplies these (content/site.ts). */
 function Contact() {
   const { email, phone, whatsapp, address } = site.contact;
-
-  const links: NavItem[] = [];
-  if (email) links.push({ label: email, href: `mailto:${email}` });
-  if (phone) links.push({ label: phone, href: `tel:${phone}` });
-  if (whatsapp)
-    links.push({
-      label: whatsapp,
-      href: `https://wa.me/${whatsapp.replace(/\D/g, "")}`,
-    });
-  links.push(...site.social);
-
-  if (links.length === 0 && !address) return null;
+  const { social } = site;
+  if (!email && !phone && !whatsapp && !address && social.length === 0)
+    return null;
 
   return (
-    <address className="mt-4 text-sm not-italic">
-      <ul>
-        {links.map((link) => (
-          <li key={link.href}>
-            <FooterLink {...link} />
-          </li>
-        ))}
-      </ul>
-      {address && <p className="mt-2 max-w-xs">{address}</p>}
+    <address className="mt-4 flex flex-col text-sm not-italic max-tablet:items-center">
+      {email && (
+        <ContactLink icon={Mail} href={`mailto:${email}`}>
+          {email}
+        </ContactLink>
+      )}
+      {phone && (
+        <ContactLink icon={Phone} href={`tel:${phone}`}>
+          {readablePhone(phone)}
+        </ContactLink>
+      )}
+      {whatsapp && (
+        <ContactLink
+          icon={MessageCircle}
+          href={whatsappUrl(whatsapp)}
+          aria-label={`WhatsApp ${readablePhone(whatsapp)}`}
+          {...NEW_TAB}
+        >
+          {readablePhone(whatsapp)}
+        </ContactLink>
+      )}
+      {address && (
+        <p className="mt-2 max-w-xs whitespace-pre-line">{address}</p>
+      )}
+      {social.length > 0 && (
+        <ul className="mt-2 flex flex-wrap tablet:-ml-3">
+          {social.map(({ platform, url }) => (
+            <li key={url}>
+              <a
+                href={url}
+                aria-label={SOCIAL_NAMES[platform]}
+                {...NEW_TAB}
+                className="grid size-11 place-items-center rounded-full hover:text-white active:text-white"
+              >
+                <SocialIcon platform={platform} className="size-5" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </address>
+  );
+}
+
+function ContactLink({
+  icon: Icon,
+  children,
+  ...props
+}: React.ComponentProps<"a"> & { icon: LucideIcon }) {
+  return (
+    <a
+      {...props}
+      className="inline-flex min-h-11 items-center gap-2.5 rounded-sm wrap-anywhere hover:text-white active:text-white"
+    >
+      <Icon aria-hidden className="size-4 shrink-0 text-ampy-cyan" />
+      {children}
+    </a>
   );
 }
 

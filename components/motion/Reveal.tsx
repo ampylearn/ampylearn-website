@@ -1,21 +1,22 @@
 "use client";
 
-import { motion, type Variants } from "motion/react";
+import { type Variants } from "motion/react";
+import * as m from "motion/react-m";
 
 import { useRevealTravel } from "./useRevealTravel";
 
 const TAGS = {
-  div: motion.div,
-  section: motion.section,
-  article: motion.article,
-  header: motion.header,
-  ul: motion.ul,
-  li: motion.li,
-  p: motion.p,
-  span: motion.span,
-  h2: motion.h2,
-  h3: motion.h3,
-  figure: motion.figure,
+  div: m.div,
+  section: m.section,
+  article: m.article,
+  header: m.header,
+  ul: m.ul,
+  li: m.li,
+  p: m.p,
+  span: m.span,
+  h2: m.h2,
+  h3: m.h3,
+  figure: m.figure,
 };
 
 type RevealProps = {
@@ -26,6 +27,8 @@ type RevealProps = {
   delay?: number;
   /** Travel in px on tablet and up. Mobile travels two thirds of it. */
   y?: number;
+  /** Starts at this scale. In view only. */
+  scale?: number;
   /** How much must be visible first. Lower it for blocks taller than the screen. */
   amount?: number;
   id?: string;
@@ -66,17 +69,19 @@ function InViewReveal({
   as = "div",
   delay = 0,
   y = 24,
+  scale = 1,
   amount = 0.25,
   ...props
 }: Omit<RevealProps, "trigger">) {
   const travel = useRevealTravel(y);
   // Every tag takes the same props here; one type keeps TypeScript happy.
-  const Tag = TAGS[as] as typeof motion.div;
+  const Tag = TAGS[as] as typeof m.div;
 
   const variants: Variants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 0, ...(scale !== 1 && { scale }) },
     show: {
       opacity: 1,
+      ...(scale !== 1 && { scale: 1 }),
       // Keyframes resolve when it plays, so the right device value is used.
       ...(travel !== 0 && { y: [travel, 0] }),
       transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] },

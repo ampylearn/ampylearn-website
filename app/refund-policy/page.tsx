@@ -1,11 +1,9 @@
-import type { Metadata } from "next";
+import { legalMetadata } from "@/components/legal/legalMetadata";
+import { LegalPage } from "@/components/legal/LegalPage";
+import { refundPolicy } from "@/content/legal/refund-policy";
 
-import { ComingSoon, footerLabel } from "@/components/layout/ComingSoon";
+export const metadata = legalMetadata(refundPolicy);
 
-const HREF = "/refund-policy";
-
-export const metadata: Metadata = { title: footerLabel(HREF) };
-
-export default function Page() {
-  return <ComingSoon href={HREF} />;
+export default function RefundPolicyPage() {
+  return <LegalPage doc={refundPolicy} />;
 }

@@ -1,24 +1,24 @@
 "use client";
 
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-} from "motion/react";
+import { useMotionTemplate, useMotionValue, useSpring } from "motion/react";
+import * as m from "motion/react-m";
 import type { PointerEvent } from "react";
 
 import { HOVER_QUERY, useMediaQuery } from "@/hooks/useMediaQuery";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 
-const MAX_TILT = 6;
 const SPRING = { stiffness: 200, damping: 20, mass: 0.5 };
 
-type TiltCardProps = { className?: string; children: React.ReactNode };
+type TiltCardProps = {
+  /** Degrees. */
+  maxTilt?: number;
+  className?: string;
+  children: React.ReactNode;
+};
 
 /** Mouse: 3D tilt and a glare that follow the pointer. Touch: press-scale. */
-export function TiltCard({ className, children }: TiltCardProps) {
+export function TiltCard({ maxTilt = 6, className, children }: TiltCardProps) {
   const hasMouse = useMediaQuery(HOVER_QUERY);
   const reduced = useReducedMotion();
 
@@ -35,8 +35,8 @@ export function TiltCard({ className, children }: TiltCardProps) {
     const box = event.currentTarget.getBoundingClientRect();
     const px = (event.clientX - box.left) / box.width; // 0..1
     const py = (event.clientY - box.top) / box.height;
-    rotateX.set((0.5 - py) * 2 * MAX_TILT);
-    rotateY.set((px - 0.5) * 2 * MAX_TILT);
+    rotateX.set((0.5 - py) * 2 * maxTilt);
+    rotateY.set((px - 0.5) * 2 * maxTilt);
     glareX.set(px * 100);
     glareY.set(py * 100);
     glare.set(1);
@@ -55,7 +55,7 @@ export function TiltCard({ className, children }: TiltCardProps) {
   };
 
   return (
-    <motion.div
+    <m.div
       className={cn("relative", className)}
       style={{ rotateX, rotateY, scale, transformPerspective: 900 }}
       onPointerMove={onPointerMove}
@@ -65,11 +65,11 @@ export function TiltCard({ className, children }: TiltCardProps) {
       onPointerCancel={reset}
     >
       {children}
-      <motion.div
+      <m.div
         aria-hidden
         className="pointer-events-none absolute inset-0 rounded-[inherit]"
         style={{ background: glareBackground, opacity: glare }}
       />
-    </motion.div>
+    </m.div>
   );
 }

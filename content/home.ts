@@ -41,7 +41,7 @@ export const hero: HeroContent = {
     "When a child feels understood, curiosity leads, and learning becomes discovery.",
   headlineHighlights: ["curiosity", "discovery."],
   subheadline:
-    "Every child thinks and absorbs ideas differently. At AmpyLearn, our Educators (Ed.) are fiercely student-centric—focusing entirely on how your pupil learns rather than what the teacher is presenting. Through live mentoring across core sciences and mathematics (PCMB) for Grades 6 to 12, we deliver what your child genuinely needs to bridge hidden gaps, spark curiosity, and make learning effortless.",
+    "Every child learns differently—and at AmpyLearn, they never have to learn alone. What if your child actually looked forward to studying? Our 1-on-1 live virtual e-learning platform for Grades 6 through 12 goes beyond standard classes to build a learning space designed just for them. We pinpoint hidden learning gaps, craft a personalized roadmap and learning module, and thoughtfully match your child with a mentor who aligns with their mindset—creating a safe, judgment-free space where hesitation disappears and no doubt goes unasked. Because when the fear of learning fades, curiosity takes over—building lasting confidence, helping your child fall in love with learning, and amplifying their academic growth in a way you can truly be proud of.",
   cta: "Start Your Free Exploration Session",
   trustLine: "No obligation. Discover how your child's mind learns best.",
 };

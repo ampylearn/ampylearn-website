@@ -1,11 +1,17 @@
 "use client";
 
-import { motion, type Variants } from "motion/react";
+import { type Variants } from "motion/react";
+import * as m from "motion/react-m";
 
 import { useRevealTravel } from "./useRevealTravel";
 
-const PARENTS = { div: motion.div, ul: motion.ul, ol: motion.ol };
-const ITEMS = { div: motion.div, li: motion.li, article: motion.article };
+const PARENTS = { div: m.div, ul: m.ul, ol: m.ol, p: m.p };
+const ITEMS = {
+  div: m.div,
+  li: m.li,
+  article: m.article,
+  span: m.span,
+};
 
 type StaggerProps = {
   as?: keyof typeof PARENTS;
@@ -14,6 +20,7 @@ type StaggerProps = {
   delay?: number;
   /** How much must be visible first. Low by default: grids are tall on mobile. */
   amount?: number;
+  "aria-labelledby"?: string;
   className?: string;
   children: React.ReactNode;
 };
@@ -26,7 +33,7 @@ export function Stagger({
   amount = 0.1,
   ...props
 }: StaggerProps) {
-  const Tag = PARENTS[as] as typeof motion.div;
+  const Tag = PARENTS[as] as typeof m.div;
   const variants: Variants = {
     hidden: {},
     show: { transition: { staggerChildren: gap, delayChildren: delay } },
@@ -38,6 +45,8 @@ export function Stagger({
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, amount }}
+      // Safari drops list semantics from unstyled lists.
+      role={as === "ul" || as === "ol" ? "list" : undefined}
       {...props}
     />
   );
@@ -46,6 +55,7 @@ export function Stagger({
 type StaggerItemProps = {
   as?: keyof typeof ITEMS;
   y?: number;
+  "aria-labelledby"?: string;
   className?: string;
   children: React.ReactNode;
 };
@@ -56,7 +66,7 @@ export function StaggerItem({
   ...props
 }: StaggerItemProps) {
   const travel = useRevealTravel(y);
-  const Tag = ITEMS[as] as typeof motion.div;
+  const Tag = ITEMS[as] as typeof m.div;
   const variants: Variants = {
     hidden: { opacity: 0 },
     show: {

@@ -1,9 +1,13 @@
+import { ArrowRight } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 
 import { Reveal } from "@/components/motion/Reveal";
 import { SplitHeadline } from "@/components/motion/SplitHeadline";
 import { Stagger } from "@/components/motion/Stagger";
+import { Button } from "@/components/ui/button";
 import { educators } from "@/content/home";
+import { team } from "@/content/team";
 
 import { EdText } from "./educators/EdText";
 import { TeamCard } from "./educators/TeamCard";
@@ -61,11 +65,26 @@ export function Educators() {
           gap={0.12}
           className="mt-8 grid gap-5 tablet:auto-rows-fr tablet:grid-cols-2 laptop:mt-10 laptop:grid-cols-3 laptop:gap-6"
         >
-          {educators.teams.map((team) => (
-            <TeamCard key={team.id} team={team} />
+          {educators.teams.map((entry) => (
+            <TeamCard key={entry.id} team={entry} />
           ))}
         </Stagger>
-        {/* <Link href="/academic-team">Meet the AmpyLearn Academic Team →</Link> — enable when that page is built */}
+        <Reveal className="mt-10 text-center laptop:text-left">
+          <Button
+            asChild
+            variant="outline"
+            className="group/team h-auto min-h-12 border-ampy-royal/30 px-6 py-2 text-[15px] text-ampy-royal hover:text-ampy-royal active:bg-surface tablet:text-base"
+          >
+            <Link href="/academic-team">
+              {/* The label's "→" is drawn as the gold icon. */}
+              {team.page.homeLinkLabel.replace(/ →$/, "")}
+              <ArrowRight
+                aria-hidden
+                className="size-5 text-ampy-gold transition-transform group-hover/team:translate-x-1"
+              />
+            </Link>
+          </Button>
+        </Reveal>
       </div>
     </section>
   );

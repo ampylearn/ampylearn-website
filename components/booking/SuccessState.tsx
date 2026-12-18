@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
@@ -11,7 +11,11 @@ import {
 } from "@/components/motion/GoldSparkle";
 import { Button } from "@/components/ui/button";
 import { booking } from "@/content/booking";
+import { site } from "@/content/site";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { whatsappUrl } from "@/lib/contact";
+
+const { whatsapp } = site.contact;
 
 /** Where the confetti lands, in px from the middle: a fixed, even spread. */
 const CONFETTI = Array.from({ length: 26 }, (_, index) => {
@@ -42,7 +46,7 @@ export function SuccessState({ onClose }: { onClose?: () => void }) {
       <div className="relative">
         {!reduced &&
           CONFETTI.map(({ x, y, size, rotate }, index) => (
-            <motion.svg
+            <m.svg
               key={index}
               aria-hidden
               viewBox="0 0 100 100"
@@ -59,9 +63,9 @@ export function SuccessState({ onClose }: { onClose?: () => void }) {
               transition={{ duration: 1.2, delay: 0.35, ease: "easeOut" }}
             >
               <path d={STAR_4} />
-            </motion.svg>
+            </m.svg>
           ))}
-        <motion.div
+        <m.div
           aria-hidden
           className="grid size-24 place-items-center rounded-full bg-gradient-brand-deep shadow-lift"
           initial={{ scale: 0.4, opacity: 0 }}
@@ -69,7 +73,7 @@ export function SuccessState({ onClose }: { onClose?: () => void }) {
           transition={{ type: "spring", duration: 0.7, bounce: 0.45 }}
         >
           <svg viewBox="0 0 48 48" className="size-12">
-            <motion.path
+            <m.path
               d="M11 25 L21 35 L38 15"
               fill="none"
               stroke="#fff"
@@ -81,11 +85,10 @@ export function SuccessState({ onClose }: { onClose?: () => void }) {
               transition={{ duration: 0.5, delay: reduced ? 0 : 0.3 }}
             />
           </svg>
-        </motion.div>
+        </m.div>
         <GoldSparkle ref={sparkle} />
       </div>
 
-      {/* ⚠ TEMP COPY, client must approve (content/booking.ts) */}
       <h2
         ref={heading}
         tabIndex={-1}
@@ -93,16 +96,27 @@ export function SuccessState({ onClose }: { onClose?: () => void }) {
       >
         {booking.successTitle ?? booking.successMessage}
       </h2>
-      {booking.successTitle && (
+      {booking.successTitle && booking.successMessage && (
         <p className="max-w-sm text-muted-ink">{booking.successMessage}</p>
       )}
 
+      {whatsapp && (
+        <Button asChild variant="outline" className="min-w-[min(10rem,100%)]">
+          <a href={whatsappUrl(whatsapp)} target="_blank" rel="noopener">
+            Chat on WhatsApp
+          </a>
+        </Button>
+      )}
       {onClose ? (
-        <Button variant="brand" className="min-w-40" onClick={onClose}>
+        <Button
+          variant="brand"
+          className="min-w-[min(10rem,100%)]"
+          onClick={onClose}
+        >
           {booking.ui.close}
         </Button>
       ) : (
-        <Button asChild variant="brand" className="min-w-40">
+        <Button asChild variant="brand" className="min-w-[min(10rem,100%)]">
           <Link href="/">{booking.ui.home}</Link>
         </Button>
       )}

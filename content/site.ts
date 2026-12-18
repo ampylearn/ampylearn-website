@@ -2,11 +2,10 @@ import type { SiteContent } from "./types";
 
 export const site: SiteContent = {
   brand: "AmpyLearn",
-  initiativeLine:
-    "An Initiative by Learns Excellence Education Private Limited",
-  legalName: "Learns Excellence Education Private Limited",
+  initiativeLine: "An Initiative by AMPYLEARN EXCELLENCE PRIVATE LIMITED",
+  legalName: "AMPYLEARN EXCELLENCE PRIVATE LIMITED",
   footerLegal:
-    "AmpyLearn is a brand owned and operated by Learns Excellence Education Private Limited.",
+    "AmpyLearn is a brand owned and operated by AMPYLEARN EXCELLENCE PRIVATE LIMITED.",
   copyright: "© {year} AmpyLearn. All rights reserved.", // {year} replaced at render; source says 2026
   footerLinks: [
     { label: "Privacy Policy", href: "/privacy-policy" },
@@ -19,6 +18,20 @@ export const site: SiteContent = {
     "Live mentoring across core sciences and mathematics (PCMB) for Grades 6 to 12. Start Your Free Exploration Session.",
   primaryCta: "Start Your Free Exploration Session",
   // ⚠ NEEDS CLIENT INPUT: null renders nothing.
-  contact: { email: null, phone: null, whatsapp: null, address: null },
+  contact: {
+    email: null,
+    phone: null,
+    whatsapp: null,
+    address: null,
+    hours: null,
+    mapUrl: null,
+  },
   social: [],
 };
+
+/** The footer's name for a page: also that page's title. */
+export function footerLabel(href: string) {
+  const link = site.footerLinks.find((item) => item.href === href);
+  if (!link) throw new Error(`No footer link to ${href}`);
+  return link.label;
+}

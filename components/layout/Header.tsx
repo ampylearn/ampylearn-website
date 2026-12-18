@@ -1,17 +1,19 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import { useMotionValueEvent, useScroll } from "motion/react";
+import * as m from "motion/react-m";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { BookingTrigger } from "@/components/booking/BookingTrigger";
 import { Logo } from "@/components/brand/Logo";
 import { navItems } from "@/content/navigation";
+import { useSectionInView } from "@/hooks/useSectionInView";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 import { MobileMenu } from "./MobileMenu";
-import { useActiveSection } from "./useActiveSection";
 
 const GLASS_AFTER = 24;
 const HIDE_AFTER = 160;
@@ -19,24 +21,36 @@ const HIDE_AFTER = 160;
 const DIRECTION_PX = 12;
 
 const sectionId = (href: string) => href.split("#")[1] ?? "";
-const SECTION_IDS = navItems.map(({ href }) => sectionId(href));
+const SECTION_IDS = navItems.map(({ href }) => sectionId(href)).filter(Boolean);
 
 export function Header() {
   const menuOpen = useAppStore((state) => state.menuOpen);
-  const active = useActiveSection(SECTION_IDS);
+  const pathname = usePathname();
+  const active = useSectionInView(SECTION_IDS, { enabled: pathname === "/" });
 
   const [scrolled, setScrolled] = useState(false);
   const [scrolledAway, setScrolledAway] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   const turnedAt = useRef(0);
 
+  // Every page starts with the header in view.
+  const [shownOn, setShownOn] = useState(pathname);
+  if (shownOn !== pathname) {
+    setShownOn(pathname);
+    setScrolledAway(false);
+  }
+
   // Fires for Lenis and for native touch scrolling alike.
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (y) => {
     setScrolled(y > GLASS_AFTER);
 
+    // A jump (a new page, Back, a #section), not the visitor's own scrolling.
+    const jumped =
+      Math.abs(y - (scrollY.getPrevious() ?? 0)) > window.innerHeight / 2;
+
     // During the preloader it must stay put: the wordmark lands on its logo.
-    if (y < HIDE_AFTER || !useAppStore.getState().loaderDone) {
+    if (jumped || y < HIDE_AFTER || !useAppStore.getState().loaderDone) {
       turnedAt.current = y;
       setScrolledAway(false);
     } else if (Math.abs(y - turnedAt.current) > DIRECTION_PX) {
@@ -61,10 +75,10 @@ export function Header() {
         Skip to content
       </a>
 
-      <motion.header
+      <m.header
         // The nav underline animates inside a sticky element: measure from here.
         layoutRoot
-        className="sticky top-0 z-40 pt-safe"
+        className="site-header sticky top-0 z-40 pt-safe"
         initial={false}
         animate={{ y: hidden ? "-100%" : "0%" }}
         transition={{ type: "spring", duration: 0.3, bounce: 0 }}
@@ -84,7 +98,10 @@ export function Header() {
         </div>
 
         <div className="container-ampy flex h-(--header-h) items-center justify-between gap-4">
-          <Link href="/" className="flex min-h-11 items-center rounded-sm">
+          <Link
+            href="/"
+            className="flex min-h-11 shrink-0 items-center rounded-sm"
+          >
             <span data-header-logo className="block">
               <Logo
                 priority
@@ -95,16 +112,19 @@ export function Header() {
           </Link>
 
           <nav aria-label="Main" className="max-laptop:hidden">
-            <ul className="flex gap-7 desktop:gap-9">
+            <ul className="flex gap-5 desktop:gap-8">
               {navItems.map(({ label, href }) => {
-                const current = active === sectionId(href);
+                const id = sectionId(href);
+                const current = id ? active === id : pathname === href;
                 return (
                   <li key={href}>
                     <Link
                       href={href}
-                      aria-current={current ? "location" : undefined}
+                      aria-current={
+                        current ? (id ? "location" : "page") : undefined
+                      }
                       className={cn(
-                        "relative flex min-h-11 min-w-11 items-center justify-center rounded-sm text-[15px] font-semibold whitespace-nowrap transition-colors hover:text-ampy-royal desktop:text-base",
+                        "relative flex min-h-11 min-w-11 items-center justify-center rounded-sm text-[14.5px] font-semibold whitespace-nowrap transition-colors hover:text-ampy-royal desktop:text-base",
                         current && "text-ampy-royal",
                       )}
                     >
@@ -121,12 +141,13 @@ export function Header() {
             <BookingTrigger
               variant="compact"
               className="max-tablet:hidden"
-              buttonClassName="desktop:h-12 desktop:px-7 desktop:text-base"
+              // Small laptops: two lines, to leave room for the nav.
+              buttonClassName="laptop:max-[70rem]:w-44 laptop:max-[70rem]:px-3 laptop:max-[70rem]:text-[13px] laptop:max-[70rem]:leading-tight laptop:max-[70rem]:whitespace-normal desktop:h-12 desktop:px-7 desktop:text-base"
             />
             <MobileMenu />
           </div>
         </div>
-      </motion.header>
+      </m.header>
     </>
   );
 }
@@ -134,7 +155,7 @@ export function Header() {
 /** A short swoosh that slides between the nav links. */
 function Underline() {
   return (
-    <motion.svg
+    <m.svg
       layoutId="nav-underline"
       aria-hidden
       viewBox="0 0 100 8"
@@ -152,6 +173,6 @@ function Underline() {
         d="M0 7 C28 -1 72 -1 100 4 C72 3 28 4 0 7 Z"
         fill="url(#nav-underline-gradient)"
       />
-    </motion.svg>
+    </m.svg>
   );
 }

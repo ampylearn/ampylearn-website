@@ -3,16 +3,25 @@
 import "lenis/dist/lenis.css";
 
 import { ReactLenis, useLenis } from "lenis/react";
-import { MotionConfig } from "motion/react";
+import { LazyMotion, MotionConfig } from "motion/react";
 import { useEffect } from "react";
 
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { goToSection, setActiveLenis } from "@/lib/scroll";
+import {
+  refreshScrollTriggers,
+  updateScrollTriggers,
+} from "@/lib/scrollTriggerBridge";
 import { useAppStore } from "@/lib/store";
 
+/** Not in the first load: <m.*> elements animate once this arrives. */
+const loadMotionFeatures = () =>
+  import("./motionFeatures").then((module) => module.default);
+
 const LENIS_OPTIONS = {
-  autoRaf: false, // driven by gsap.ticker below
+  // Its own frame loop: GSAP is not on every page. ScrollTrigger, where a
+  // page has it, updates in the same frame from the "scroll" event.
+  autoRaf: true,
   lerp: 0.1,
   smoothWheel: true,
   syncTouch: false, // native touch scrolling on phones and tablets
@@ -33,19 +42,22 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
   return (
     // reducedMotion="user": Motion keeps fades but drops all movement.
     <MotionConfig reducedMotion="user">
-      {/* A sibling of children, so switching it never remounts the page. */}
-      {motionAllowed && (
-        <>
-          <ReactLenis root options={LENIS_OPTIONS} />
-          <LenisGsapSync />
-        </>
-      )}
-      {children}
+      {/* strict: a full <motion.*> element anywhere is an error. */}
+      <LazyMotion features={loadMotionFeatures} strict>
+        {/* A sibling of children, so switching it never remounts the page. */}
+        {motionAllowed && (
+          <>
+            <ReactLenis root options={LENIS_OPTIONS} />
+            <LenisSync />
+          </>
+        )}
+        {children}
+      </LazyMotion>
     </MotionConfig>
   );
 }
 
-function LenisGsapSync() {
+function LenisSync() {
   const lenis = useLenis();
   const overlayOpen = useAppStore(
     (state) => state.menuOpen || state.bookingOpen || !state.loaderDone,
@@ -60,16 +72,20 @@ function LenisGsapSync() {
   useEffect(() => {
     if (!lenis) return;
 
-    const raf = (time: number) => lenis.raf(time * 1000);
-    const offScroll = lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
+    const offScroll = lenis.on("scroll", updateScrollTriggers);
     setActiveLenis(lenis);
+
+    // A Tab during a glide (the Steps CTA starts one when focused): the glide
+    // would overwrite the browser's scroll to the next focused element and
+    // leave it off screen (WCAG 2.4.11). The browser wins.
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Tab" && lenis.isScrolling === "smooth") lenis.reset();
+    };
+    window.addEventListener("keydown", onKeyDown, true);
 
     return () => {
       offScroll();
-      gsap.ticker.remove(raf);
-      gsap.ticker.lagSmoothing(500, 33); // GSAP default
+      window.removeEventListener("keydown", onKeyDown, true);
       setActiveLenis(null);
     };
   }, [lenis]);
@@ -126,7 +142,7 @@ function useScrollTriggerRefresh() {
   useEffect(() => {
     let cancelled = false;
     document.fonts.ready.then(() => {
-      if (!cancelled) ScrollTrigger.refresh();
+      if (!cancelled) refreshScrollTriggers();
     });
     return () => {
       cancelled = true;
@@ -142,7 +158,7 @@ function useScrollTriggerRefresh() {
       clearTimeout(timer);
       timer = setTimeout(() => {
         if (document.body.offsetHeight === height) return;
-        ScrollTrigger.refresh();
+        refreshScrollTriggers();
         height = document.body.offsetHeight;
       }, SETTLE_MS);
     });
@@ -154,16 +170,6 @@ function useScrollTriggerRefresh() {
   }, []);
 
   useEffect(() => {
-    if (!loaderDone) return;
-    ScrollTrigger.refresh();
-    // Arriving on a #hash: the browser scrolled there before the pinned sections
-    // added their height, so go again now that positions are final.
-    if (!location.hash) return;
-    const frame = requestAnimationFrame(() => {
-      document
-        .getElementById(decodeURIComponent(location.hash.slice(1)))
-        ?.scrollIntoView({ behavior: "instant" });
-    });
-    return () => cancelAnimationFrame(frame);
+    if (loaderDone) refreshScrollTriggers();
   }, [loaderDone]);
 }

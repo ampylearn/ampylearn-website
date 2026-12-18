@@ -6,80 +6,88 @@ import { useEffect, useRef } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 
-const NUMBER = /\d+(?:,\d+)*(?:\.\d+)?/g;
-
-/** Scales every number in `text` by `progress`, keeping its format. */
-function scaleNumbers(text: string, progress: number) {
-  return text.replace(NUMBER, (match) => {
-    const decimals = match.split(".")[1]?.length ?? 0;
-    const value = Number(match.replaceAll(",", "")) * progress;
-    return match.includes(",")
-      ? value.toLocaleString("en-IN", {
-          minimumFractionDigits: decimals,
-          maximumFractionDigits: decimals,
-        })
-      : value.toFixed(decimals);
-  });
-}
-
 type CountUpProps = {
-  /** The raw string from /content, e.g. "96–98.8%". */
+  /** The number as written in /content, e.g. "98.8". */
   value: string;
   /** Seconds. */
   duration?: number;
   className?: string;
 };
 
-/** Counts up once in view. It always ends on exactly `value`. */
-export function CountUp({ value, duration = 1.6, className }: CountUpProps) {
-  const ref = useRef<HTMLSpanElement>(null);
+/**
+ * Counts up once, when 40% of its card (the nearest <article>) is in view. If
+ * the card is on screen from the start, the number just stays.
+ *
+ * The real number never leaves the page: it keeps the width and is what screen
+ * readers read. While counting it is only transparent, under an aria-hidden copy.
+ */
+export function CountUp({ value, duration = 1.2, className }: CountUpProps) {
+  const real = useRef<HTMLSpanElement>(null);
+  const copy = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element || reduced) return;
+    const number = real.current;
+    const counter = copy.current;
+    if (!number || !counter || reduced) return;
 
-    const show = (text: string) => {
-      element.textContent = text;
+    const decimals = value.split(".")[1]?.length ?? 0;
+    const width = number.offsetWidth;
+    const show = (progress: number) => {
+      counter.style.display = "";
+      counter.textContent = (Number(value) * progress).toFixed(decimals);
+      // Fraunces has no tabular figures: keep wide digits off the next word.
+      const fit = Math.min(1, width / counter.offsetWidth);
+      counter.style.transform = `scaleX(${fit})`;
     };
-    let animation: ReturnType<typeof animate> | undefined;
+    const finish = () => {
+      counter.textContent = "";
+      counter.style.display = "none";
+      number.style.opacity = "";
+    };
 
+    let waiting = false;
+    let animation: ReturnType<typeof animate> | undefined;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
+        if (!entries.at(-1)!.isIntersecting) {
+          if (waiting) return;
+          waiting = true;
+          number.style.opacity = "0";
+          show(0);
+          return;
+        }
         observer.disconnect();
+        if (!waiting) return;
         animation = animate(0, 1, {
           duration,
           ease: "easeOut",
-          onUpdate: (progress) => show(scaleNumbers(value, progress)),
-          onComplete: () => show(value),
+          onUpdate: show,
+          onComplete: finish,
         });
       },
-      { threshold: 0.5 },
+      { threshold: 0.4 },
     );
+    observer.observe(number.closest("article") ?? number);
 
-    show(scaleNumbers(value, 0));
-    observer.observe(element);
     return () => {
       observer.disconnect();
       animation?.stop();
-      show(value);
+      finish();
     };
   }, [value, duration, reduced]);
 
   return (
-    <span
-      data-value={value}
-      // Invisible ::after holds the final text, so the width never changes.
-      className={cn(
-        "inline-grid tabular-nums after:invisible after:col-start-1 after:row-start-1 after:content-[attr(data-value)]",
-        className,
-      )}
-    >
-      <span className="sr-only">{value}</span>
-      <span ref={ref} aria-hidden className="col-start-1 row-start-1">
-        {value}
-      </span>
+    <span className={cn("relative tabular-nums", className)}>
+      <span ref={real}>{value}</span>
+      <span
+        ref={copy}
+        aria-hidden
+        className="absolute top-0 left-0 origin-left"
+        // Out of the page unless counting: even empty, an absolute box splits
+        // "99" from "+" in what screen readers get ("99 +").
+        style={{ display: "none" }}
+      />
     </span>
   );
 }

@@ -4,6 +4,11 @@ import { z } from "zod";
 
 import { booking } from "@/content/booking";
 
+// No compiled validators: zod would otherwise test `new Function`, which the
+// Content-Security-Policy blocks (lib/securityHeaders.ts), and report a
+// violation on every page. The plain validators are plenty for one form.
+z.config({ jitless: true });
+
 const { fields } = booking;
 
 export const NAME_MAX = 80;
@@ -48,7 +53,11 @@ export const MIN_FILL_MS = 3000;
 export const submissionSchema = bookingSchema.extend({
   /** Honeypot: people never see this field. */
   company: z.string().max(0),
-  elapsedMs: z.number().min(MIN_FILL_MS),
+  /** Time from opening to sending. Below MIN_FILL_MS the server only waits
+   * (bookSession): a quick person is never refused (WCAG 2.2.1). */
+  elapsedMs: z.number().min(0),
+  /** From Turnstile, when it is set up. */
+  turnstileToken: z.string().max(4096).optional(),
   source: z
     .string()
     .max(200)

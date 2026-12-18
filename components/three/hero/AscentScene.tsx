@@ -1,17 +1,13 @@
 "use client";
 
-import { Environment, Lightformer } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";
-import {
-  MathUtils,
-  WebGLRenderTarget,
-  type Group,
-  type PerspectiveCamera,
-} from "three";
+import { useRef } from "react";
+import { MathUtils, type Group, type PerspectiveCamera } from "three";
 
 import { useAppStore } from "@/lib/store";
 
+import { StudioLights } from "../StudioLights";
+import { useCompiledScene } from "../useCompiledScene";
 import { FOV, FRAME, type Quality } from "./config";
 import { GlassStaircase } from "./GlassStaircase";
 import { GoldStar } from "./GoldStar";
@@ -34,9 +30,6 @@ type AscentSceneProps = {
   onReady: () => void;
 };
 
-/** By this frame <Environment> is in place, which the shaders depend on. */
-const COMPILE_AT_FRAME = 3;
-
 /** The logo's idea in 3D: stairs climbing to a gold star along a swoosh. */
 export function AscentScene({
   quality,
@@ -47,28 +40,7 @@ export function AscentScene({
   const scene = useRef<Group>(null);
   const turntable = useRef<Group>(null);
   const tilt = useTilt();
-  const frame = useRef(0);
-  const [compiled, setCompiled] = useState(false);
-
-  // Shaders compile in the background, with the scene hidden: drawing it right
-  // away would freeze the page while they do.
-  useFrame(({ gl, scene: root, camera }) => {
-    if (++frame.current !== COMPILE_AT_FRAME) return;
-    // Drawing into a texture (the view behind the glass) needs its own set.
-    const texture = new WebGLRenderTarget(1, 1);
-    gl.setRenderTarget(texture);
-    const behind = gl.compileAsync(root, camera);
-    gl.setRenderTarget(null);
-    const front = gl.compileAsync(root, camera);
-    Promise.allSettled([behind, front]).then(() => {
-      texture.dispose();
-      setCompiled(true);
-    });
-  });
-
-  useEffect(() => {
-    if (compiled) onReady();
-  }, [compiled, onReady]);
+  const compiled = useCompiledScene(onReady, true);
 
   useFrame((state, delta) => {
     const camera = state.camera as PerspectiveCamera;
@@ -97,32 +69,7 @@ export function AscentScene({
 
   return (
     <>
-      <ambientLight intensity={0.6} />
-      <directionalLight position={[3, 5, 6]} intensity={1.6} />
-      {/* Studio lights for the glass to reflect. Nothing is downloaded. */}
-      <Environment resolution={128} frames={1} environmentIntensity={0.9}>
-        <color attach="background" args={["#f2f8ff"]} />
-        <Lightformer
-          form="rect"
-          intensity={3}
-          position={[0, 5, 2]}
-          rotation-x={Math.PI / 2}
-          scale={[8, 4, 1]}
-        />
-        <Lightformer intensity={2} position={[-5, 1, 3]} scale={[2, 6, 1]} />
-        <Lightformer
-          intensity={1.5}
-          color="#8fe9f0"
-          position={[5, 0, 2]}
-          scale={[2, 5, 1]}
-        />
-        <Lightformer
-          form="ring"
-          intensity={1.2}
-          position={[0, 1, 8]}
-          scale={3}
-        />
-      </Environment>
+      <StudioLights />
 
       <group ref={turntable}>
         <group ref={scene} visible={compiled}>

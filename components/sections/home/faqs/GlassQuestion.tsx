@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useSpring } from "motion/react";
+import { useSpring } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useRef, type CSSProperties } from "react";
 
 import { useInViewport } from "@/hooks/useInViewport";
@@ -41,7 +42,7 @@ export function GlassQuestion() {
     >
       <div className="absolute inset-0 bg-[radial-gradient(closest-side,rgb(238_171_43/0.2),transparent)]" />
       <div className="glass-q-float">
-        <motion.div
+        <m.div
           className="size-full"
           style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
         >
@@ -60,7 +61,7 @@ export function GlassQuestion() {
               </div>
             ))}
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </div>
   );

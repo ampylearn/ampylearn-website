@@ -2,7 +2,8 @@
 
 import { useRef } from "react";
 
-import { gsap, SplitText, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { SplitText } from "@/lib/gsapSplit";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { media, type MediaConditions } from "@/lib/gsapMedia";
@@ -45,7 +46,7 @@ function Headline({
   const ref = useRef<HTMLHeadingElement>(null);
   const played = useRef(false);
   const highlightClass = cn(
-    "text-gradient-brand",
+    "text-gradient-text",
     shimmer && "gradient-shimmer",
   );
   // The hero waits for the preloader.

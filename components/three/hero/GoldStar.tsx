@@ -42,7 +42,8 @@ function createStarShape() {
 
 let glowTexture: CanvasTexture | undefined;
 
-function getGlowTexture() {
+/** A soft white disc, to tint. */
+export function getGlowTexture() {
   if (glowTexture) return glowTexture;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 128;
@@ -60,7 +61,7 @@ function getGlowTexture() {
  * The soft glow is a sprite, not a bloom pass: bloom adds light, and nothing
  * shows brighter than the white page behind it.
  */
-export function GoldStar() {
+export function GoldStar({ position = STAR_POSITION }) {
   const group = useRef<Group>(null);
   const glow = useRef<Sprite>(null);
   const tapTime = useTapTime();
@@ -82,7 +83,7 @@ export function GoldStar() {
   });
 
   return (
-    <group position={STAR_POSITION}>
+    <group position={position}>
       <sprite ref={glow} scale={2.1} position-z={-0.3}>
         <spriteMaterial
           map={getGlowTexture()}

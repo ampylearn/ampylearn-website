@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { useImperativeHandle, useState, type Ref } from "react";
 
 import { STAR_4, STAR_8 } from "@/components/brand/motifs/paths";
@@ -68,7 +68,7 @@ export function GoldSparkle({ ref }: { ref: Ref<GoldSparkleHandle> }) {
   return (
     <span aria-hidden className="pointer-events-none absolute inset-0 z-10">
       {stars.map((star) => (
-        <motion.svg
+        <m.svg
           key={star.id}
           viewBox="0 0 100 100"
           className="absolute max-w-none fill-ampy-gold"
@@ -92,7 +92,7 @@ export function GoldSparkle({ ref }: { ref: Ref<GoldSparkleHandle> }) {
           onAnimationComplete={() => remove(star.id)}
         >
           <path d={star.path} />
-        </motion.svg>
+        </m.svg>
       ))}
     </span>
   );

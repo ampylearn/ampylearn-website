@@ -113,7 +113,7 @@ export function ProgramCards({ bands }: { bands: ProgramBand[] }) {
             onClick={() => goTo(index)}
             className="group grid size-11 cursor-pointer place-items-center rounded-full"
           >
-            <span className="h-2.5 w-2.5 rounded-full bg-ampy-royal/25 transition-all group-active:scale-90 group-aria-[current]:w-6 group-aria-[current]:bg-ampy-royal" />
+            <span className="h-2.5 w-2.5 rounded-full bg-ampy-royal/70 transition-all group-active:scale-90 group-aria-[current]:w-6 group-aria-[current]:bg-ampy-royal" />
           </button>
         ))}
       </div>

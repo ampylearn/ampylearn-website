@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -19,6 +19,7 @@ export function MobileCTA() {
   const pathname = usePathname();
   const bookingOpen = useAppStore((state) => state.bookingOpen);
   const menuOpen = useAppStore((state) => state.menuOpen);
+  const ctaHidden = useAppStore((state) => state.ctaHidden);
   const sentinel = useRef<HTMLDivElement>(null);
   const [pastHero, setPastHero] = useState(false);
   const [atEnd, setAtEnd] = useState(false);
@@ -56,7 +57,12 @@ export function MobileCTA() {
 
   const onBookingPage = pathname === "/book";
   const visible =
-    !onBookingPage && pastHero && !atEnd && !bookingOpen && !menuOpen;
+    !onBookingPage &&
+    !ctaHidden &&
+    pastHero &&
+    !atEnd &&
+    !bookingOpen &&
+    !menuOpen;
 
   return (
     <>
@@ -66,10 +72,10 @@ export function MobileCTA() {
         className="pointer-events-none absolute top-0 left-0 h-[60svh] w-px"
       />
       {/* Always mounted, so focus can return here when the dialog closes. */}
-      <motion.div
+      <m.div
         data-mobile-cta
         inert={!visible}
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border-soft bg-white/85 pb-safe backdrop-blur-xl laptop:hidden"
+        className="site-cta-bar fixed inset-x-0 bottom-0 z-30 border-t border-border-soft bg-white/85 pb-safe backdrop-blur-xl laptop:hidden"
         initial={false}
         animate={visible ? { y: "0%", opacity: 1 } : { y: "100%", opacity: 0 }}
         transition={{ type: "spring", duration: 0.4, bounce: 0 }}
@@ -80,7 +86,7 @@ export function MobileCTA() {
             {site.primaryCta}
           </BookingTrigger>
         </div>
-      </motion.div>
+      </m.div>
     </>
   );
 }

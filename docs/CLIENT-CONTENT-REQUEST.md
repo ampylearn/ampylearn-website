@@ -69,7 +69,7 @@ The website adds two more items to each request: the date and time it was sent, 
 - It describes one-on-one online sessions, and the same Educator every week.
 - It shows no prices and takes no payments.
 - It has no user accounts or logins.
-- The footer names the owner: Learns Excellence Education Private Limited.
+- The footer names the owner: AMPYLEARN EXCELLENCE PRIVATE LIMITED.
 
 ### Questions
 

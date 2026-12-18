@@ -32,8 +32,8 @@ export function HeroText({
         as="p"
         trigger="load"
         delay={0.5}
-        // Phones: the button comes first, to stay on the first screen.
-        className="mt-5 text-[1.03125rem] leading-[1.55] text-muted-ink max-tablet:order-last tablet:max-w-[620px] tablet:text-lg laptop:max-w-[560px] laptop:text-[1.1875rem] desktop:max-w-[600px] desktop:text-xl"
+        // Shown after the button, which must stay on the first screen.
+        className="order-last mt-5 text-[1.03125rem] leading-[1.55] text-muted-ink tablet:max-w-[620px] tablet:text-lg laptop:max-w-[600px] laptop:text-[1.0625rem] desktop:text-lg"
       >
         {subheadline}
       </Reveal>

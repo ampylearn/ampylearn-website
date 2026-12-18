@@ -2,11 +2,10 @@ import type { SiteContent } from "./types";
 
 export const site: SiteContent = {
   brand: "AmpyLearn",
-  initiativeLine:
-    "An Initiative by Learns Excellence Education Private Limited",
-  legalName: "Learns Excellence Education Private Limited",
+  initiativeLine: "An Initiative by AMPYLEARN EXCELLENCE PRIVATE LIMITED",
+  legalName: "AMPYLEARN EXCELLENCE PRIVATE LIMITED",
   footerLegal:
-    "AmpyLearn is a brand owned and operated by Learns Excellence Education Private Limited.",
+    "AmpyLearn is a brand owned and operated by AMPYLEARN EXCELLENCE PRIVATE LIMITED.",
   copyright: "© {year} AmpyLearn. All rights reserved.", // {year} replaced at render; source says 2026
   footerLinks: [
     { label: "Privacy Policy", href: "/privacy-policy" },

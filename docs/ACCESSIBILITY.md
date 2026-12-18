@@ -24,22 +24,22 @@ On a fresh machine or in CI, install the browser first with `npx playwright inst
 
 Repeat these after any change to layout, motion or forms. The results are from the audit of 18 Dec 2026.
 
-| Check | How | Result |
-|---|---|---|
-| Tab order | Tab through every page at 1280px | Logical: the skip link first, then the header, main and footer, with "Pause animations" last. |
-| Focus ring | Every control | One ring everywhere: gold, with a white gap and a navy edge (`globals.css`, "focus"). |
-| Focus not hidden (2.4.11) | Tab through the pinned sections | Cards scroll into view. A Tab during a Lenis glide now cancels the glide. |
-| Esc and focus return | Dialog, menu, sheet | Covered by the test suite. |
-| Screen reader text | Accessibility tree in Chrome | "(Ed.)", "99+" and "96–98.8%" read whole. Each claim and its benefit are separated by a pause. |
-| Preloader | Live region | Says "Loading AmpyLearn" once. The logos inside it are silent. |
-| Targets ≥ 44px | Phone and tablet | All pass. |
-| Reflow (1.4.10) | 320px wide, and 200% zoom | No sideways scrolling. |
-| Text size 200% (1.4.4) | Root font size at 200% on a phone | No sideways scrolling. A word wider than the screen breaks instead. |
-| Landscape phone (740×360) | Header and sticky CTA bar together | 22% of the screen at most. |
-| Text contrast | axe, then pixel sampling over gradients and glows | All ≥ 4.5:1 (≥ 3:1 for large text). |
-| Non-text contrast | Inputs, chips, steps, dots, focus ring | All ≥ 3:1. |
-| Motion | Reduced motion, and the "Pause animations" switch | Loops stop. The 3D scenes show their still images. |
-| Flashing | Twinkles and glows | None faster than 3 per second. |
+| Check                     | How                                               | Result                                                                                         |
+| ------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Tab order                 | Tab through every page at 1280px                  | Logical: the skip link first, then the header, main and footer, with "Pause animations" last.  |
+| Focus ring                | Every control                                     | One ring everywhere: gold, with a white gap and a navy edge (`globals.css`, "focus").          |
+| Focus not hidden (2.4.11) | Tab through the pinned sections                   | Cards scroll into view. A Tab during a Lenis glide now cancels the glide.                      |
+| Esc and focus return      | Dialog, menu, sheet                               | Covered by the test suite.                                                                     |
+| Screen reader text        | Accessibility tree in Chrome                      | "(Ed.)", "99+" and "96–98.8%" read whole. Each claim and its benefit are separated by a pause. |
+| Preloader                 | Live region                                       | Says "Loading AmpyLearn" once. The logos inside it are silent.                                 |
+| Targets ≥ 44px            | Phone and tablet                                  | All pass.                                                                                      |
+| Reflow (1.4.10)           | 320px wide, and 200% zoom                         | No sideways scrolling.                                                                         |
+| Text size 200% (1.4.4)    | Root font size at 200% on a phone                 | No sideways scrolling. A word wider than the screen breaks instead.                            |
+| Landscape phone (740×360) | Header and sticky CTA bar together                | 22% of the screen at most.                                                                     |
+| Text contrast             | axe, then pixel sampling over gradients and glows | All ≥ 4.5:1 (≥ 3:1 for large text).                                                            |
+| Non-text contrast         | Inputs, chips, steps, dots, focus ring            | All ≥ 3:1.                                                                                     |
+| Motion                    | Reduced motion, and the "Pause animations" switch | Loops stop. The 3D scenes show their still images.                                             |
+| Flashing                  | Twinkles and glows                                | None faster than 3 per second.                                                                 |
 
 ## Rules for new work
 

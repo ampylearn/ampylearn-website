@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 import { checkBookingEnv } from "./lib/bookingEnv";
+import { securityHeaders } from "./lib/securityHeaders";
 import { checkSiteUrl, isPreview } from "./lib/siteUrl";
 
 const nextConfig: NextConfig = {
@@ -36,9 +37,15 @@ const nextConfig: NextConfig = {
         },
       ],
     };
+    // Development keeps its own (hot reload needs eval, which the CSP blocks).
+    const security =
+      process.env.NODE_ENV === "production"
+        ? [{ source: "/:path*", headers: securityHeaders(process.env) }]
+        : [];
     // Vercel previews must never be indexed (robots.txt also disallows all).
-    if (!isPreview(process.env)) return [assets];
+    if (!isPreview(process.env)) return [...security, assets];
     return [
+      ...security,
       assets,
       {
         source: "/:path*",

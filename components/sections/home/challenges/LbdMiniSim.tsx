@@ -81,7 +81,12 @@ export function LbdMiniSim({
       <div className="flex w-[48%] min-w-0 flex-col justify-center pr-4">
         <div className="flex items-baseline justify-between gap-2 text-sm font-semibold">
           <label htmlFor={id}>Length</label>
-          <span aria-hidden className="text-muted-ink tabular-nums">
+          {/* data-generated: a live reading, not copy (npm run audit:content). */}
+          <span
+            data-generated
+            aria-hidden
+            className="text-muted-ink tabular-nums"
+          >
             {length.toFixed(1)} m
           </span>
         </div>
@@ -98,6 +103,7 @@ export function LbdMiniSim({
           onPointerDown={(event) => event.stopPropagation()}
         />
         <output
+          data-generated
           htmlFor={id}
           aria-live="off"
           className="text-sm font-semibold text-ampy-royal tabular-nums"

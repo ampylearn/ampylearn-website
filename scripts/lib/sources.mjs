@@ -1,0 +1,100 @@
+// Reads the client's source documents in brand-source/. Used by
+// check-team-source.mjs and audit-content.mjs.
+import { existsSync, readFileSync } from "node:fs";
+import { inflateRawSync } from "node:zlib";
+
+export const PDF = "brand-source/AmpyLearn Website content.pdf";
+export const DOCX = "brand-source/Meet the AmpyLearn Academic Team.docx";
+
+export function requireFile(path) {
+  if (existsSync(path)) return;
+  console.error(
+    `"${path}" is missing.\nCopy the client's original file there and run this again.`,
+  );
+  process.exit(1);
+}
+
+/** Reads one file out of a zip, using the zip's central directory. */
+function unzipEntry(zip, wanted, label) {
+  const end = zip.lastIndexOf(Buffer.from("PK\x05\x06", "latin1"));
+  if (end === -1) throw new Error(`${label} is not a .docx file`);
+  let at = zip.readUInt32LE(end + 16);
+  for (let left = zip.readUInt16LE(end + 10); left > 0; left--) {
+    const method = zip.readUInt16LE(at + 10);
+    const size = zip.readUInt32LE(at + 20);
+    const nameLength = zip.readUInt16LE(at + 28);
+    const local = zip.readUInt32LE(at + 42);
+    const name = zip.toString("utf8", at + 46, at + 46 + nameLength);
+    if (name === wanted) {
+      const start =
+        local +
+        30 +
+        zip.readUInt16LE(local + 26) +
+        zip.readUInt16LE(local + 28);
+      const data = zip.subarray(start, start + size);
+      return (method === 0 ? data : inflateRawSync(data)).toString("utf8");
+    }
+    at +=
+      46 + nameLength + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
+  }
+  throw new Error(`${wanted} not found in ${label}`);
+}
+
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+const decode = (text) =>
+  text.replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, (whole, hex, dec, name) =>
+    name
+      ? (ENTITIES[name] ?? whole)
+      : String.fromCodePoint(hex ? parseInt(hex, 16) : Number(dec)),
+  );
+const squash = (text) => text.replace(/\s+/g, " ").trim();
+
+/** The Word document's paragraphs, as plain text, in order. */
+export function docxParagraphs(path = DOCX) {
+  return unzipEntry(readFileSync(path), "word/document.xml", path)
+    .split("</w:p>")
+    .map((xml) =>
+      squash(
+        decode(
+          xml.replace(/<w:(?:br|cr|tab)\b[^>]*>/g, " ").replace(/<[^>]*>/g, ""),
+        ),
+      ),
+    )
+    .filter(Boolean);
+}
+
+/** Changes the client asked for after the PDF was written. */
+const UPDATES = {
+  // 2026-12-19: the company's new name
+  oldName: "Learns Excellence Education Private Limited",
+  newName: "AMPYLEARN EXCELLENCE PRIVATE LIMITED",
+  // 2026-12-19: a new paragraph in the hero
+  heroParagraph:
+    "Every child learns differently—and at AmpyLearn, they never have to learn alone. What if your child actually looked forward to studying? Our 1-on-1 live virtual e-learning platform for Grades 6 through 12 goes beyond standard classes to build a learning space designed just for them. We pinpoint hidden learning gaps, craft a personalized roadmap and learning module, and thoughtfully match your child with a mentor who aligns with their mindset—creating a safe, judgment-free space where hesitation disappears and no doubt goes unasked. Because when the fear of learning fades, curiosity takes over—building lasting confidence, helping your child fall in love with learning, and amplifying their academic growth in a way you can truly be proud of.",
+};
+
+function withUpdates(lines) {
+  const from = lines.indexOf("Sub-headline:") + 1;
+  const to = lines.indexOf("Primary Call-to-Action Button:");
+  if (from === 0 || to < from) throw new Error("Hero paragraph not found");
+  return lines
+    .toSpliced(from, to - from, UPDATES.heroParagraph)
+    .map((line) => line.replaceAll(UPDATES.oldName, UPDATES.newName));
+}
+
+/** The PDF's text with UPDATES applied, line by line, without the "-- 1 of 7 --" page markers. */
+export async function pdfLines(path = PDF) {
+  const { PDFParse } = await import("pdf-parse");
+  const parser = new PDFParse({ data: readFileSync(path) });
+  try {
+    const { text } = await parser.getText();
+    return withUpdates(
+      text
+        .split("\n")
+        .map((line) => squash(line))
+        .filter((line) => line && !/^-- \d+ of \d+ --$/.test(line)),
+    );
+  } finally {
+    await parser.destroy();
+  }
+}

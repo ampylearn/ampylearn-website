@@ -427,6 +427,7 @@ export function BookingForm({
                     </FormControl>
                     <p
                       aria-hidden
+                      data-generated
                       className="text-right text-xs text-muted-ink"
                     >
                       {challenge.length}/{CHALLENGE_MAX}

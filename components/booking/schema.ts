@@ -4,6 +4,11 @@ import { z } from "zod";
 
 import { booking } from "@/content/booking";
 
+// No compiled validators: zod would otherwise test `new Function`, which the
+// Content-Security-Policy blocks (lib/securityHeaders.ts), and report a
+// violation on every page. The plain validators are plenty for one form.
+z.config({ jitless: true });
+
 const { fields } = booking;
 
 export const NAME_MAX = 80;

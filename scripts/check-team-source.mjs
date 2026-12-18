@@ -1,66 +1,16 @@
 // npm run check:team-source [-- path/to/file.docx]
 // Compares content/team.ts with the client's Word document, in both directions.
-import { existsSync, readFileSync } from "node:fs";
-import { inflateRawSync } from "node:zlib";
 import { team } from "../content/team.ts";
+import {
+  DOCX as DEFAULT_DOCX,
+  docxParagraphs,
+  requireFile,
+} from "./lib/sources.mjs";
 
-const DOCX =
-  process.argv[2] ?? "brand-source/Meet the AmpyLearn Academic Team.docx";
-
-if (!existsSync(DOCX)) {
-  console.error(
-    `Team source check failed: "${DOCX}" is missing.\nCopy the client's Word document there and run this again.`,
-  );
-  process.exit(1);
-}
-
-/* ------------------------------------------------------------ read the docx */
-
-/** Reads one file out of a zip, using the zip's central directory. */
-function unzipEntry(zip, wanted) {
-  const end = zip.lastIndexOf(Buffer.from("PK\x05\x06", "latin1"));
-  if (end === -1) throw new Error(`${DOCX} is not a .docx file`);
-  let at = zip.readUInt32LE(end + 16);
-  for (let left = zip.readUInt16LE(end + 10); left > 0; left--) {
-    const method = zip.readUInt16LE(at + 10);
-    const size = zip.readUInt32LE(at + 20);
-    const nameLength = zip.readUInt16LE(at + 28);
-    const local = zip.readUInt32LE(at + 42);
-    const name = zip.toString("utf8", at + 46, at + 46 + nameLength);
-    if (name === wanted) {
-      const start =
-        local +
-        30 +
-        zip.readUInt16LE(local + 26) +
-        zip.readUInt16LE(local + 28);
-      const data = zip.subarray(start, start + size);
-      return (method === 0 ? data : inflateRawSync(data)).toString("utf8");
-    }
-    at +=
-      46 + nameLength + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
-  }
-  throw new Error(`${wanted} not found in ${DOCX}`);
-}
-
-const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
-const decode = (text) =>
-  text.replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, (whole, hex, dec, name) =>
-    name
-      ? (ENTITIES[name] ?? whole)
-      : String.fromCodePoint(hex ? parseInt(hex, 16) : Number(dec)),
-  );
+const DOCX = process.argv[2] ?? DEFAULT_DOCX;
+requireFile(DOCX);
 const normalise = (text) => text.replace(/\s+/g, " ").trim();
-
-const paragraphs = unzipEntry(readFileSync(DOCX), "word/document.xml")
-  .split("</w:p>")
-  .map((xml) =>
-    normalise(
-      decode(
-        xml.replace(/<w:(?:br|cr|tab)\b[^>]*>/g, " ").replace(/<[^>]*>/g, ""),
-      ),
-    ),
-  )
-  .filter(Boolean);
+const paragraphs = docxParagraphs(DOCX);
 
 /* ------------------------------------------------------- collect the content */
 

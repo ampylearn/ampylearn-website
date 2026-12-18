@@ -63,7 +63,12 @@ export function PhoneField({
           "focus-ring-within relative flex shrink-0 items-center gap-1.5 px-3",
         )}
       >
-        <span aria-hidden className="text-base whitespace-nowrap">
+        {/* data-generated: the country's flag and code, not copy. */}
+        <span
+          data-generated
+          aria-hidden
+          className="text-base whitespace-nowrap"
+        >
           {flag(value.country)} {code(value.country)}
         </span>
         <ChevronDown aria-hidden className="size-4 opacity-50" />

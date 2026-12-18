@@ -75,10 +75,12 @@ export const booking = {
     },
   } satisfies Record<string, FormField>,
   submit: "Request My Free Exploration Session",
-  // ⚠ NEEDS CLIENT APPROVAL, not in source: null renders nothing.
+  // Shown after a booking. At least one of the two must be set.
   successTitle: null as string | null,
-  // ⚠ TEMP COPY, client must approve
-  successMessage: "Thank you! Your request has been received.",
+  // ⚠ TEMP COPY, not in the source. Put in the client's wording, then set
+  // successApproved to true.
+  successMessage: "Thank you! Your request has been received." as string | null,
+  successApproved: false,
   ui: {
     next: "Next",
     back: "Back",

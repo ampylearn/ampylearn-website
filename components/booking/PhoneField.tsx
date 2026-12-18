@@ -60,7 +60,7 @@ export function PhoneField({
       <div
         className={cn(
           className,
-          "relative flex shrink-0 items-center gap-1.5 px-3 has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring",
+          "focus-ring-within relative flex shrink-0 items-center gap-1.5 px-3",
         )}
       >
         <span aria-hidden className="text-base whitespace-nowrap">

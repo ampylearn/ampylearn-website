@@ -1,0 +1,38 @@
+/*
+ * The emblem of the 404 and error pages. CSS only, like <Reveal trigger="load">:
+ * it works without JavaScript, and waits for the preloader.
+ */
+.status-emblem {
+  animation: status-emblem-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.status-emblem .pl-glow {
+  opacity: 0.5;
+  animation: status-glow 1.8s ease-in-out 0.7s backwards;
+}
+html[data-loader="full"] :is(.status-emblem, .status-emblem .pl-glow) {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes status-emblem-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes status-glow {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+  50% {
+    opacity: 0.95;
+    scale: 1.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-emblem,
+  .status-emblem .pl-glow {
+    animation: none;
+  }
+}

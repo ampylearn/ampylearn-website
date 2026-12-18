@@ -1,0 +1,23 @@
+/* A thin brand-gradient line under the bold names, drawn from left to right. */
+.team-underline strong {
+  background: linear-gradient(
+      90deg,
+      rgb(3 39 120 / 0.6),
+      rgb(3 99 203 / 0.6) 35%,
+      rgb(8 212 212 / 0.6) 75%,
+      rgb(11 235 216 / 0.6)
+    )
+    0 100% / 0% 1px no-repeat;
+  padding-bottom: 1px;
+  transition: background-size 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.team-underline[data-drawn] strong {
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-underline strong {
+    background-size: 100% 1px;
+    transition: none;
+  }
+}

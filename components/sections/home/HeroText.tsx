@@ -1,9 +1,9 @@
 "use client";
 
 import { BookingTrigger } from "@/components/booking/BookingTrigger";
-import { StarBurst } from "@/components/brand/motifs";
 import { Reveal } from "@/components/motion/Reveal";
 import { SplitHeadline } from "@/components/motion/SplitHeadline";
+import { HeroEyebrow } from "@/components/sections/shared/HeroEyebrow";
 import type { HeroContent } from "@/content/types";
 
 export function HeroText({
@@ -15,13 +15,7 @@ export function HeroText({
 }: HeroContent) {
   return (
     <div className="flex flex-col items-center text-center laptop:items-start laptop:text-left">
-      <Reveal
-        trigger="load"
-        className="mb-4 flex items-center gap-3 max-laptop:hidden"
-      >
-        <StarBurst className="size-6" />
-        <span aria-hidden className="block hairline-gradient w-20" />
-      </Reveal>
+      <HeroEyebrow />
 
       <SplitHeadline
         as="h1"

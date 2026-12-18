@@ -1,15 +1,19 @@
 "use client";
 
 import { MoveHorizontal } from "lucide-react";
-import { motion, useTransform } from "motion/react";
+import { useTransform } from "motion/react";
+import * as m from "motion/react-m";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { Component, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
+import { CanvasBoundary } from "@/components/three/CanvasBoundary";
 import { GoldSparkle } from "@/components/motion/GoldSparkle";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { useDeviceTier } from "@/hooks/useDeviceTier";
+import { useEngaged } from "@/hooks/useEngaged";
 import { useInViewport } from "@/hooks/useInViewport";
+import { useOnPageHide } from "@/hooks/useOnPageHide";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { media, type MediaConditions } from "@/lib/gsapMedia";
 import { useAppStore } from "@/lib/store";
@@ -38,7 +42,15 @@ export function HeroVisual() {
   // The still image can only lean.
   const lean = useTransform(turn, [-1, 1], [-24, 24]);
 
-  if (loaderDone && inViewport && !mounted) setMounted(true);
+  // Not before the visitor engages: the still image looks the same, and the
+  // first seconds stay free for the page (and for slow phones).
+  const engaged = useEngaged();
+  if (loaderDone && engaged && inViewport && !mounted) setMounted(true);
+  // Frees the graphics memory: the still image is there on return.
+  useOnPageHide(() => {
+    setMounted(false);
+    setReady(false);
+  });
 
   useGSAP(
     () => {
@@ -105,7 +117,7 @@ export function HeroVisual() {
         className="pointer-events-none absolute inset-0"
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgb(8_212_212/0.12),transparent_60%)] laptop:-left-1/4" />
-        <motion.div
+        <m.div
           style={{ rotateY: lean, transformPerspective: 900 }}
           className={cn(
             "absolute inset-3 transition-opacity duration-700 laptop:inset-0",
@@ -113,7 +125,7 @@ export function HeroVisual() {
           )}
         >
           <Fallback />
-        </motion.div>
+        </m.div>
         {show3d && (
           <CanvasBoundary onError={() => setFailed(true)}>
             <div
@@ -169,21 +181,4 @@ function Fallback() {
       />
     </div>
   );
-}
-
-/** If WebGL fails after all, the still image stays. */
-class CanvasBoundary extends Component<{
-  children: React.ReactNode;
-  onError: () => void;
-}> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onError();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
 }

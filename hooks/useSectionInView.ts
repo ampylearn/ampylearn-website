@@ -1,20 +1,27 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-/** The id of the Home page section in the middle of the screen, if any. */
-export function useActiveSection(ids: string[]) {
-  const onHome = usePathname() === "/";
+type Options = {
+  /** False turns it off, e.g. on pages without these sections. */
+  enabled?: boolean;
+  /** Shrinks the screen to the band a section must cross. */
+  rootMargin?: string;
+};
+
+/** The id of the section in the middle of the screen, if any. */
+export function useSectionInView(
+  ids: string[],
+  { enabled = true, rootMargin = "-45% 0px -50% 0px" }: Options = {},
+) {
   const [active, setActive] = useState<string | null>(null);
   const key = ids.join();
 
   useEffect(() => {
-    if (!onHome) return;
+    if (!enabled) return;
 
     const visible = new Set<string>();
     const order = key.split(",");
-    // A thin band across the middle of the screen.
     const observer = new IntersectionObserver(
       (entries) => {
         for (const { target, isIntersecting } of entries) {
@@ -23,7 +30,7 @@ export function useActiveSection(ids: string[]) {
         }
         setActive(order.find((id) => visible.has(id)) ?? null);
       },
-      { rootMargin: "-45% 0px -50% 0px" },
+      { rootMargin },
     );
 
     for (const id of order) {
@@ -31,7 +38,7 @@ export function useActiveSection(ids: string[]) {
       if (section) observer.observe(section);
     }
     return () => observer.disconnect();
-  }, [onHome, key]);
+  }, [enabled, key, rootMargin]);
 
-  return onHome ? active : null;
+  return enabled ? active : null;
 }

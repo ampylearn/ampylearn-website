@@ -37,11 +37,11 @@ export function PreloaderShell() {
   }
 
   return (
-    <Preloader>
-      <span className="sr-only">Loading AmpyLearn</span>
-      <div data-pl="bg" className="pl-bg" />
+    <Preloader label="Loading AmpyLearn">
+      <div aria-hidden data-pl="bg" className="pl-bg" />
 
-      <div data-pl="stage" className="pl-stage">
+      {/* Silent: the logos change as it plays, and would be read again. */}
+      <div aria-hidden data-pl="stage" className="pl-stage">
         <div aria-hidden data-pl="aura" className="pl-aura" />
 
         <div data-pl="emblem" className="pl-emblem">

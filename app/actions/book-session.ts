@@ -1,17 +1,18 @@
 "use server";
 
-import { parsePhoneNumberWithError, type CountryCode } from "libphonenumber-js";
 import { headers } from "next/headers";
 
 import {
   FIELD_ORDER,
+  MIN_FILL_MS,
   submissionSchema,
   type BookingField,
   type BookingResult,
 } from "@/components/booking/schema";
 import { booking } from "@/content/booking";
-import { deliverLead } from "@/lib/leads";
+import { deliverLead, toLead } from "@/lib/leads";
 import { isRateLimited } from "@/lib/rateLimit";
+import { isHuman } from "@/lib/turnstile";
 
 const { messages } = booking;
 
@@ -21,8 +22,6 @@ const OUR_MESSAGES = new Set(
     "errors" in field ? Object.values<string>(field.errors) : [],
   ),
 );
-
-const oneLine = (text: string) => text.replace(/\s+/g, " ");
 
 /** `input` comes from the browser: never trust its type. */
 export async function bookSession(input: unknown): Promise<BookingResult> {
@@ -43,30 +42,28 @@ export async function bookSession(input: unknown): Promise<BookingResult> {
       : { ok: false, message: messages.failed };
   }
 
+  // Faster than people usually are: no error, which could block a real parent
+  // (the form already waits on its side). Make up the time instead, then the
+  // checks below (rate limit, bot check) decide.
+  const tooFast = MIN_FILL_MS - parsed.data.elapsedMs;
+  if (tooFast > 0)
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.min(tooFast, MIN_FILL_MS)),
+    );
+
   try {
     const forwarded = (await headers()).get("x-forwarded-for");
-    if (isRateLimited(forwarded?.split(",")[0].trim() || "unknown"))
+    const ip = forwarded?.split(",")[0].trim();
+    if (await isRateLimited(ip || "unknown"))
       return { ok: false, message: messages.tooMany };
+    if (!(await isHuman(parsed.data.turnstileToken, ip)))
+      return { ok: false, message: messages.failed };
 
-    const { parentName, pupilName, phone, grade, board, subjects } =
-      parsed.data;
-    await deliverLead({
-      parentName: oneLine(parentName),
-      phone: parsePhoneNumberWithError(
-        phone.number,
-        phone.country as CountryCode,
-      ).number,
-      pupilName: oneLine(pupilName),
-      grade,
-      board,
-      subjects: [...new Set(subjects)],
-      challenge: oneLine(parsed.data.challenge),
-      submittedAt: new Date().toISOString(),
-      source: parsed.data.source,
-    });
+    await deliverLead(toLead(parsed.data));
     return { ok: true };
   } catch (error) {
-    console.error("[lead] not delivered:", error);
+    // Our own errors only: none contains personal details.
+    console.error("[lead]", error instanceof Error ? error.message : "failed");
     return { ok: false, message: messages.failed };
   }
 }

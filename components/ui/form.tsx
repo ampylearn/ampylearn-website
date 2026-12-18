@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import type { Label as LabelPrimitive } from "radix-ui";
@@ -148,10 +149,14 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="form-message"
       id={formMessageId}
-      className={cn("text-sm text-destructive", className)}
+      className={cn("flex gap-1.5 text-sm text-destructive", className)}
       {...props}
     >
-      {body}
+      {/* Not by colour alone (WCAG 1.4.1): an icon with every error. */}
+      {error && (
+        <CircleAlert aria-hidden className="mt-[0.2em] size-4 shrink-0" />
+      )}
+      <span>{body}</span>
     </p>
   );
 }

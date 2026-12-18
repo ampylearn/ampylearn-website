@@ -22,6 +22,14 @@ const VARIANTS = {
     variant: "secondary",
     className: cn(LARGE, "bg-white hover:bg-surface"),
   },
+  /** Beside a more important button. */
+  outline: {
+    variant: "outline",
+    className: cn(
+      LARGE,
+      "border-ampy-royal/30 text-ampy-royal hover:text-ampy-royal active:bg-surface",
+    ),
+  },
   /** Header. */
   compact: { variant: "brand", className: "px-5 text-sm" },
   /** Fills its container: menu and mobile bar. */

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useSpring } from "motion/react";
+import { useSpring } from "motion/react";
+import * as m from "motion/react-m";
 import type { ComponentProps, PointerEvent } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { HOVER_QUERY, useMediaQuery } from "@/hooks/useMediaQuery";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 
-const MotionButton = motion.create(Button);
+const MotionButton = m.create(Button);
 
 const MAX_OFFSET = 10;
 const STRENGTH = 0.3;

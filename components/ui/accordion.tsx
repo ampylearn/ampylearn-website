@@ -27,26 +27,31 @@ function AccordionItem({
 function AccordionTrigger({
   className,
   children,
+  headingAs: Heading = "h3",
   icon = (
     <ChevronDownIcon className="pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform duration-200 in-data-[state=open]:rotate-180" />
   ),
   ...props
 }: React.ComponentProps<typeof AccordionPrimitive.Trigger> & {
+  /** "div" where the trigger is not a heading of the page. */
+  headingAs?: "h3" | "div";
   icon?: React.ReactNode;
 }) {
   return (
-    <AccordionPrimitive.Header className="flex">
-      <AccordionPrimitive.Trigger
-        data-slot="accordion-trigger"
-        className={cn(
-          "flex flex-1 items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-all outline-none hover:underline focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
-          className,
-        )}
-        {...props}
-      >
-        {children}
-        {icon}
-      </AccordionPrimitive.Trigger>
+    <AccordionPrimitive.Header asChild>
+      <Heading className="flex">
+        <AccordionPrimitive.Trigger
+          data-slot="accordion-trigger"
+          className={cn(
+            "flex flex-1 items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-all outline-none hover:underline focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+            className,
+          )}
+          {...props}
+        >
+          {children}
+          {icon}
+        </AccordionPrimitive.Trigger>
+      </Heading>
     </AccordionPrimitive.Header>
   );
 }

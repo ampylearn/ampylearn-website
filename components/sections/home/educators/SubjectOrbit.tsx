@@ -3,7 +3,7 @@
 import "./orbit.css";
 
 import { Atom, Dna, FlaskConical, Sigma, type LucideIcon } from "lucide-react";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import {
   useEffect,
   useRef,
@@ -45,7 +45,7 @@ export function SubjectOrbit({ subjects }: { subjects: string[] }) {
   };
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       aria-hidden
       className="orbit select-none"
@@ -106,6 +106,6 @@ export function SubjectOrbit({ subjects }: { subjects: string[] }) {
           </div>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 }

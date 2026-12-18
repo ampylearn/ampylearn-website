@@ -7,8 +7,16 @@ import { ParentsChoose } from "@/components/sections/home/ParentsChoose";
 import { Programs } from "@/components/sections/home/Programs";
 import { Steps } from "@/components/sections/home/Steps";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { organization, website } from "@/components/seo/structuredData";
 import { site } from "@/content/site";
-import { siteUrl } from "@/lib/siteUrl";
+import { pageMetadata } from "@/lib/seo";
+
+// In a route group only so that its share image (the headline) is its own:
+// app/opengraph-image.tsx, the brand alone, serves every other page.
+export const metadata = pageMetadata({
+  path: "/",
+  description: site.description,
+});
 
 export default function HomePage() {
   return (
@@ -20,17 +28,11 @@ export default function HomePage() {
       <Steps />
       {/* Section 6 is the booking form: a popup (BookingRoot) and /book. */}
       <Programs />
+      {/* Also the FAQPage data. */}
       <Faqs />
       <ClosingCta />
-      <JsonLd
-        data={{
-          "@type": "EducationalOrganization",
-          name: site.brand,
-          legalName: site.legalName,
-          // ⚠ Needs the domain. url and contactPoint: add when supplied.
-          ...(siteUrl && { logo: new URL("/brand/emblem.png", siteUrl).href }),
-        }}
-      />
+      <JsonLd data={organization()} />
+      <JsonLd data={website()} />
     </>
   );
 }

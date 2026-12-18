@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
+import { useAppStore } from "@/lib/store";
+
 import { TOUCH_QUERY, useIsTouch } from "./useIsTouch";
 import { prefersReducedMotion, useReducedMotion } from "./useReducedMotion";
 
@@ -38,8 +40,10 @@ export function useDeviceTier(): DeviceTier {
   const reduced = useReducedMotion();
   const touch = useIsTouch();
   const capable = useSyncExternalStore(subscribe, isCapable, () => false);
+  // The footer's "Pause animations": the still image instead of a live scene.
+  const paused = useAppStore((state) => state.animationsPaused);
 
-  if (!capable || reduced) return "low";
+  if (!capable || reduced || paused) return "low";
   return touch ? "mid" : "high";
 }
 

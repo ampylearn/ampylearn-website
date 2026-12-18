@@ -1,0 +1,20 @@
+/*
+ * "yours.": the left half of the background is the brand gradient, the right half
+ * plain navy. Sliding it from right to left wipes the gradient in.
+ */
+.one-child-last {
+  background-image: linear-gradient(
+    90deg,
+    #032778 0%,
+    #0363cb 17.5%,
+    #08d4d4 37.5%,
+    #0bebd8 50%,
+    #032778 50%
+  );
+  background-position: 0% 0;
+  background-size: 200% 100%;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.15em; /* room for the y */
+  margin-bottom: -0.15em;
+}

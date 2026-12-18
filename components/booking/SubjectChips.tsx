@@ -9,7 +9,7 @@ import {
   Sigma,
   type LucideIcon,
 } from "lucide-react";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 
 import { useFormField } from "@/components/ui/form";
 import type { SelectOption } from "@/content/types";
@@ -65,7 +65,7 @@ export function SubjectChips({
         const checked = value.includes(option.value);
         const Icon = checked ? Check : ICONS[option.value];
         return (
-          <motion.button
+          <m.button
             key={option.value}
             type="button"
             role="checkbox"
@@ -79,13 +79,13 @@ export function SubjectChips({
               "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border px-3.5 py-2 text-sm leading-tight font-semibold transition-colors",
               checked
                 ? "border-ampy-royal bg-ampy-royal text-white"
-                : "border-border-soft bg-white text-ampy-navy hover:border-ampy-royal",
+                : "border-control bg-white text-ampy-navy hover:border-ampy-royal",
               error && "border-destructive ring-[3px] ring-destructive/20",
             )}
           >
             {Icon && <Icon aria-hidden className="size-4 shrink-0" />}
             {option.label}
-          </motion.button>
+          </m.button>
         );
       })}
     </div>

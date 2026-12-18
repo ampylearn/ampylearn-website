@@ -1,10 +1,18 @@
-import type { Metadata } from "next";
-
 import { BookPageForm } from "@/components/booking/BookPageForm";
 import { BrandPanel } from "@/components/booking/BrandPanel";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbs } from "@/components/seo/structuredData";
 import { booking } from "@/content/booking";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: booking.title };
+const PATH = "/book";
+
+// booking.trustLine is home.hero.trustLine, word for word.
+export const metadata = pageMetadata({
+  path: PATH,
+  title: booking.title,
+  description: booking.trustLine,
+});
 
 export default function BookPage() {
   return (
@@ -24,6 +32,7 @@ export default function BookPage() {
           </div>
         </div>
       </div>
+      <JsonLd data={breadcrumbs(booking.title, PATH)} />
     </div>
   );
 }

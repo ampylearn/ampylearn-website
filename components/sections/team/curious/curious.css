@@ -1,0 +1,57 @@
+/* Phones: a row that swipes and snaps, with the next card peeking. */
+@media (max-width: 47.99rem) {
+  .curious-scroller {
+    container-type: inline-size;
+    margin-inline: -20px; /* out to the screen edges */
+    padding-block: 8px 36px; /* room for shadows */
+    overflow-x: auto;
+    /* Lenis sets `contain` on both axes of [data-lenis-prevent]: a finger on the
+       cards could then not scroll the page up or down. */
+    overscroll-behavior: contain auto !important;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+  }
+  .curious-list {
+    display: flex;
+    gap: 12px;
+    width: max-content;
+    padding-inline: 20px;
+  }
+  .curious-item {
+    width: calc((100cqw - 40px) * 0.86);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+/* Tablets: pairs, and the odd one out in the middle. */
+@media (min-width: 48rem) {
+  .curious-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .curious-item:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    max-width: 60%;
+  }
+}
+
+/* Laptops and up: three, then two wider ones. */
+@media (min-width: 64rem) {
+  .curious-list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .curious-item {
+    grid-column: span 2;
+  }
+  .curious-item:nth-child(n + 4),
+  .curious-item:last-child:nth-child(odd) {
+    grid-column: span 3;
+    justify-self: stretch;
+    max-width: none;
+  }
+}

@@ -19,6 +19,20 @@ export const site: SiteContent = {
     "Live mentoring across core sciences and mathematics (PCMB) for Grades 6 to 12. Start Your Free Exploration Session.",
   primaryCta: "Start Your Free Exploration Session",
   // ⚠ NEEDS CLIENT INPUT: null renders nothing.
-  contact: { email: null, phone: null, whatsapp: null, address: null },
+  contact: {
+    email: null,
+    phone: null,
+    whatsapp: null,
+    address: null,
+    hours: null,
+    mapUrl: null,
+  },
   social: [],
 };
+
+/** The footer's name for a page: also that page's title. */
+export function footerLabel(href: string) {
+  const link = site.footerLinks.find((item) => item.href === href);
+  if (!link) throw new Error(`No footer link to ${href}`);
+  return link.label;
+}

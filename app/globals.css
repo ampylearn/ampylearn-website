@@ -43,6 +43,9 @@
   --color-ampy-gold-deep: #e08000;
   --color-surface: #f4f8ff;
   --color-border-soft: #e2ebf8;
+  /* Boundaries people must see (inputs, inactive steps): 3.4:1 on white,
+     3.2:1 on surface (WCAG 1.4.11). border-soft is for decoration only. */
+  --color-control: #808ca2;
   --color-muted-ink: #4a5a7a;
 
   /* Fluid type: 360px to 1440px */
@@ -66,6 +69,14 @@
     #0363cb 35%,
     #08d4d4 75%,
     #0bebd8 100%
+  );
+  /* For words people read: the brand gradient, but ending in a blue that is
+     4.1:1 on white. Cyan and aqua are 1.5-1.9:1 (decorative only). */
+  --gradient-brand-text: linear-gradient(
+    90deg,
+    #032778 0%,
+    #0363cb 55%,
+    #0080d8 100%
   );
   --gradient-brand-deep: linear-gradient(
     135deg,
@@ -122,7 +133,7 @@
   --accent-foreground: var(--color-ampy-navy);
   --destructive: oklch(0.577 0.245 27.325);
   --border: var(--color-border-soft);
-  --input: var(--color-border-soft);
+  --input: var(--color-control);
   --ring: var(--color-ampy-gold);
 }
 
@@ -163,9 +174,26 @@
     scroll-padding-top: var(--header-h);
   }
 
-  :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 3px;
+  /* WCAG 1.4.4/1.4.10: with the text at 200% a long word can be wider than a
+     phone. It breaks then, instead of pushing the page sideways. Only a word
+     that cannot fit is ever broken. */
+  :where(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    li,
+    dt,
+    dd,
+    blockquote,
+    figcaption,
+    label,
+    legend
+  ) {
+    overflow-wrap: anywhere;
   }
 
   /* Sections focused by scrollToSection() */
@@ -237,6 +265,15 @@
   margin-bottom: -0.15em;
 }
 
+/* Readable gradient words (WCAG 1.4.3): see --gradient-brand-text. */
+@utility text-gradient-text {
+  background-image: var(--gradient-brand-text);
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+
 @utility glass {
   @apply border border-border-soft bg-white/70 backdrop-blur-xl;
 }
@@ -304,10 +341,10 @@ html[data-loader="full"] [data-reveal="load"] {
       90deg,
       #032778,
       #0363cb 20%,
-      #08d4d4 50%,
+      #0080d8 50%,
       #0363cb 80%,
       #032778
-    );
+    ); /* #0080d8, not cyan: the words stay 4:1 as it passes */
     background-size: 200% 100%;
     animation: gradient-shimmer 6s linear infinite;
   }
@@ -355,4 +392,153 @@ html[data-loader="full"] [data-reveal="load"] {
  */
 html.lenis:not(.lenis-autoToggle).lenis-stopped {
   overflow: visible;
+}
+
+/* ------------------------------------------------------ page transitions -- */
+
+/*
+ * See app/template.tsx. The old page fades out, then the new one fades in and
+ * rises. What stays on screen gets a name of its own, or the pictures of the
+ * pages would cover it.
+ */
+.site-header {
+  view-transition-name: site-header;
+}
+.site-cta-bar {
+  view-transition-name: site-cta-bar;
+}
+.site-whatsapp {
+  view-transition-name: site-whatsapp;
+}
+::view-transition-group(site-header),
+::view-transition-group(site-cta-bar),
+::view-transition-group(site-whatsapp) {
+  z-index: 1;
+  animation: none;
+}
+::view-transition-old(site-header),
+::view-transition-old(site-cta-bar),
+::view-transition-old(site-whatsapp) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(site-cta-bar),
+::view-transition-new(site-whatsapp) {
+  animation: none;
+}
+
+/* Clicks and scrolling keep working meanwhile. */
+::view-transition {
+  pointer-events: none;
+}
+
+:root {
+  --page-exit: 120ms;
+  --page-enter: 240ms;
+  --page-rise: 0px;
+
+  @variant tablet {
+    --page-exit: 180ms;
+    --page-enter: 320ms;
+    --page-rise: 12px;
+  }
+}
+::view-transition-old(.page-exit) {
+  animation: page-fade var(--page-exit) ease-in reverse both;
+}
+::view-transition-new(.page-enter) {
+  animation: page-enter var(--page-enter) ease-out var(--page-exit) both;
+}
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--page-rise);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  ::view-transition-old(*) {
+    display: none;
+  }
+}
+
+/* <NavProgress>: invisible for the first 150ms, and never quite full. */
+.nav-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 2px;
+  background-image: var(--gradient-brand);
+  transform-origin: left;
+  animation:
+    page-fade 0.1s 150ms backwards,
+    nav-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms both;
+}
+@keyframes nav-progress {
+  from {
+    scale: 0.05 1;
+  }
+  to {
+    scale: 0.95 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress {
+    animation: page-fade 0.1s 150ms backwards;
+  }
+}
+
+/* ------------------------------------------------------ pause animations -- */
+/* WCAG 2.2.2: the footer's "Pause animations" switch (PauseAnimations.tsx)
+   stops every endless CSS loop. JavaScript loops read useLoopsPaused(). */
+html[data-animations="paused"]
+  :is(
+    .animate-marquee,
+    [class*="animate-twinkle"],
+    [class*="animate-hero-float"],
+    [class*="animate-scroll-cue"],
+    .gradient-shimmer,
+    .orbit-spin,
+    .orbit-unspin,
+    .glass-q-float,
+    .glass-q-spin,
+    .challenge-star
+  ),
+html[data-animations="paused"] .program-card::before {
+  animation-play-state: paused !important;
+}
+
+/* ---------------------------------------------------------------- focus -- */
+/* The gold ring, with a white gap inside and a navy edge outside: gold alone
+   is 2:1 on white, the navy edge 13:1; on navy, the gold is 6.7:1 (WCAG
+   1.4.11, 2.4.7). Unlayered, so it beats every component's own focus style:
+   one ring everywhere. Sections focused by scrollToSection() (tabindex -1)
+   show none. .focus-ring-within: for a control whose own element is hidden,
+   like the country select in PhoneField. */
+:focus-visible:not([tabindex="-1"]),
+.focus-ring-within:has(:focus-visible) {
+  outline: 2px solid var(--color-ampy-gold);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 6px var(--color-ampy-navy);
+}
+
+/* ---------------------------------------------------------------- booking -- */
+/* /book before hydration on phones: already the first of two steps, the way
+   BookingForm renders it after (STEP_1: parentName, phone). Nothing moves. */
+@media (max-width: 767.98px) {
+  .form-steps-pending
+    [data-field]:not([data-field="parentName"], [data-field="phone"]) {
+    display: none;
+  }
 }

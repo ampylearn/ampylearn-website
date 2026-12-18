@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import { useInViewport } from "@/hooks/useInViewport";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useLoopsPaused } from "@/hooks/useLoopsPaused";
 
 const GRAVITY = 9.81;
 const SWING = 24; // degrees either side
@@ -28,7 +28,8 @@ export function LbdMiniSim({
   const phase = useRef(0);
   const [length, setLength] = useState(0.8);
   const inViewport = useInViewport(root);
-  const reduced = useReducedMotion();
+  // Reduced motion, or the footer's "Pause animations".
+  const reduced = useLoopsPaused();
   const running = inViewport && active && !reduced;
 
   useEffect(() => {

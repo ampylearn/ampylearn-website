@@ -37,6 +37,20 @@ export function scrollToPosition(target: number | HTMLElement) {
   else target.scrollIntoView();
 }
 
+/** At once, also while Lenis is stopped. */
+export function jumpTo(target: number | HTMLElement) {
+  // It limits scrolling to the height it last measured: the old page's.
+  activeLenis?.resize();
+  if (typeof target !== "number") {
+    target.scrollIntoView({ behavior: "instant" });
+    target = window.scrollY;
+  }
+  // Lenis too, or it would glide back to where it thinks the page is.
+  if (activeLenis)
+    activeLenis.scrollTo(target, { immediate: true, force: true });
+  else window.scrollTo({ top: target, behavior: "instant" });
+}
+
 /** scrollToSection(), plus the #hash in the address bar. */
 export function goToSection(id: string) {
   if (!scrollToSection(id)) return false;

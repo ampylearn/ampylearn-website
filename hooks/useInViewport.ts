@@ -18,7 +18,10 @@ export function useInViewport(
       { rootMargin },
     );
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      setInViewport(false); // a hidden page is not in view
+    };
   }, [ref, rootMargin]);
 
   return inViewport;

@@ -4,6 +4,11 @@ import type { BookingPrefill } from "@/lib/store";
 
 export type NavItem = { label: string; href: string };
 
+export type SocialLink = {
+  platform: "instagram" | "facebook" | "youtube" | "linkedin" | "x";
+  url: string;
+};
+
 export type SiteContent = {
   brand: string;
   initiativeLine: string;
@@ -17,11 +22,18 @@ export type SiteContent = {
   /** null = not supplied by the client yet: render nothing. */
   contact: {
     email: string | null;
+    /** E.164: "+", country code, number, no spaces. */
     phone: string | null;
+    /** E.164 */
     whatsapp: string | null;
+    /** "\n" starts a new line. */
     address: string | null;
+    /** In the client's own words. */
+    hours: string | null;
+    /** A Google Maps share link from the client. Needs `address`. */
+    mapUrl: string | null;
   };
-  social: NavItem[];
+  social: SocialLink[];
 };
 
 /* -------------------------------------------------------------------- home */
@@ -115,6 +127,67 @@ export type ClosingContent = {
   attribution: string;
   subtext: string;
   cta: string;
+};
+
+/* ----------------------------------------------------------- academic team */
+
+export type Segment = { text: string; strong?: boolean };
+
+export type Achievement = {
+  id: string;
+  /** Source bullet, not rendered as text. */
+  emoji: string;
+  /** The part before "→" (bold/normal segments in source order). */
+  claim: Segment[];
+  /** The part after "→". */
+  benefit: string;
+  /** Numeric strings inside `claim` that may count up. */
+  countUp?: string[];
+};
+
+export type TeamPoint = { id: string; lead: string; body: Segment[] };
+
+export type ParentReason = {
+  id: string;
+  /** The document's own number. */
+  sourceNumber: number;
+  title: string;
+  body: string;
+};
+
+export type TeamContent = {
+  /** `title` is the document's file title; the rest are UI labels. */
+  page: { title: string; navLabel: string; homeLinkLabel: string };
+  hero: {
+    h1: string;
+    subheading: string;
+    paragraphs: Segment[][];
+    /** Decorative visual only: split from paragraph 2. */
+    institutions: string[];
+  };
+  excellence: {
+    headingEmoji: string;
+    heading: string;
+    items: Achievement[];
+    closingLine: string;
+  };
+  experience: {
+    heading: string;
+    lead: string;
+    paragraph1: Segment[];
+    /** Styling only: already inside `paragraph1`. */
+    challengeExamples: string[];
+    curricula: { label: string; items: string[] };
+    examinations: { label: string; items: string[] };
+    paragraph2: Segment[];
+    closingTriad: string;
+    /** Split from `closingTriad`. */
+    closingTriadParts: string[];
+  };
+  parentsChoose: { heading: string; items: ParentReason[] };
+  curious: { headingEmoji: string; heading: string; items: TeamPoint[] };
+  /** Reused Home page copy. */
+  cta: { button: string; trustLine: string };
 };
 
 /* ----------------------------------------------------------------- booking */

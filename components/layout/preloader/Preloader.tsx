@@ -1,13 +1,16 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { getDeviceTier } from "@/hooks/useDeviceTier";
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
-import { useGSAP } from "@/lib/gsap";
 import { useAppStore } from "@/lib/store";
 
-import { buildSkip, buildTimeline, type LoaderMode } from "./timeline";
+import type { LoaderMode } from "./timeline";
+
+/** GSAP comes with it: fetched while the first logo decodes, not before. */
+const loadTimeline = () => import("./timeline");
+type TimelineModule = Awaited<ReturnType<typeof loadTimeline>>;
 
 /** How long the loader plays, on every device. */
 const LOADER_SECONDS = 5;
@@ -24,13 +27,26 @@ declare global {
   }
 }
 
+type PreloaderProps = {
+  /** Said once by screen readers. The rest of the loader is silent. */
+  label: string;
+  children: React.ReactNode;
+};
+
 /** Plays the loader in PreloaderShell's markup, then removes it. */
-export function Preloader({ children }: { children: React.ReactNode }) {
+export function Preloader({ label, children }: PreloaderProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(false);
+  // Added a moment after the first paint: text already in a live region when
+  // the page loads is not announced.
+  const [announced, setAnnounced] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setAnnounced(true), 150);
+    return () => clearTimeout(timer);
+  }, []);
   const setLoaderDone = useAppStore((state) => state.setLoaderDone);
 
-  useGSAP(() => {
+  useLayoutEffect(() => {
     const root = ref.current;
     const html = document.documentElement;
     const stored = html.dataset.loader;
@@ -48,6 +64,7 @@ export function Preloader({ children }: { children: React.ReactNode }) {
 
     let cancelled = false;
     let timeline: gsap.core.Timeline | undefined;
+    let loaded: TimelineModule | undefined;
     let leaving = false;
     let removeDebug: (() => void) | undefined;
     let cap: ReturnType<typeof setTimeout> | undefined;
@@ -87,10 +104,11 @@ export function Preloader({ children }: { children: React.ReactNode }) {
 
     const skip = () => {
       if (cancelled || leaving) return;
-      if (mode === "reduced") return finish();
+      // Before the timeline has even loaded: nothing to animate out.
+      if (mode === "reduced" || !loaded) return finish();
       leaving = true;
       timeline?.kill();
-      timeline = buildSkip(root).eventCallback("onComplete", finish);
+      timeline = loaded.buildSkip(root).eventCallback("onComplete", finish);
     };
 
     const onResize = () => {
@@ -124,13 +142,17 @@ export function Preloader({ children }: { children: React.ReactNode }) {
     const firstLogo = root.querySelector<HTMLImageElement>(
       mode === "full" ? '[data-pl="emblem"] img' : '[data-pl="word"] img',
     );
-    Promise.race([
-      firstLogo?.decode().catch(() => {}),
-      new Promise((resolve) => setTimeout(resolve, DECODE_WAIT_MS)),
-    ]).then(() => {
+    Promise.all([
+      loadTimeline(),
+      Promise.race([
+        firstLogo?.decode().catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, DECODE_WAIT_MS)),
+      ]),
+    ]).then(([timelineModule]) => {
+      loaded = timelineModule;
       if (cancelled || leaving) return;
 
-      timeline = buildTimeline(root, {
+      timeline = timelineModule.buildTimeline(root, {
         mode,
         blur: tier === "high" && window.innerWidth >= 1024,
         trail: window.innerWidth >= 768 && window.innerHeight > 500,
@@ -153,7 +175,9 @@ export function Preloader({ children }: { children: React.ReactNode }) {
       stop();
       timeline?.revert();
     };
-  });
+    // Once, on mount (as useGSAP did): the loader plays a single time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (done) return null;
 
@@ -165,6 +189,7 @@ export function Preloader({ children }: { children: React.ReactNode }) {
       aria-live="polite"
       suppressHydrationWarning
     >
+      <span className="sr-only">{announced && label}</span>
       {children}
     </div>
   );

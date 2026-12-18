@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 
 import { StarBurst } from "@/components/brand/motifs";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -12,7 +12,7 @@ export function TwinkleStar({ className }: { className?: string }) {
 
   return (
     <div aria-hidden className={cn("pointer-events-none", className)}>
-      <motion.div
+      <m.div
         variants={{
           hidden: { opacity: 0 },
           show: {
@@ -26,7 +26,7 @@ export function TwinkleStar({ className }: { className?: string }) {
         viewport={{ once: true }}
       >
         <StarBurst className="size-8 tablet:size-10 laptop:size-12" />
-      </motion.div>
+      </m.div>
     </div>
   );
 }

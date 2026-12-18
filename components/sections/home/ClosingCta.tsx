@@ -34,7 +34,7 @@ export function ClosingCta() {
             </figure>
             <Reveal
               as="p"
-              className="mt-6 max-w-[640px] text-lead text-pretty text-white/85 tablet:mt-8"
+              className="mt-6 max-w-[640px] text-lead text-pretty text-white tablet:mt-8"
             >
               {closing.subtext}
             </Reveal>

@@ -1,0 +1,43 @@
+/*
+ * Marker behind a phrase: a bar 0.35em tall on the baseline. `clone` gives every
+ * line of a wrapped phrase a bar of its own.
+ */
+.marked-text .mark {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: linear-gradient(rgb(3 99 203 / 0.17), rgb(8 212 212 / 0.3)) 0
+    88% / 0% 0.35em no-repeat;
+  transition: background-size 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--order) * 0.25s);
+}
+.marked-text[data-drawn] .mark {
+  background-size: 100% 0.35em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marked-text .mark {
+    background-size: 100% 0.35em;
+    transition: none;
+  }
+}
+
+.coverage-pill {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(var(--color-border-soft), var(--color-border-soft))
+      border-box;
+  transition: translate 0.2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .coverage-pill:hover {
+    translate: 0 -2px;
+    background:
+      linear-gradient(#fff, #fff) padding-box,
+      var(--gradient-brand) border-box;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coverage-pill:hover {
+    translate: none;
+  }
+}

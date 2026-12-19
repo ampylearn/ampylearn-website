@@ -1,15 +1,12 @@
-import { ArrowRight } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 
 import { Reveal } from "@/components/motion/Reveal";
 import { SplitHeadline } from "@/components/motion/SplitHeadline";
 import { Stagger } from "@/components/motion/Stagger";
-import { Button } from "@/components/ui/button";
 import { educators } from "@/content/home";
-import { team } from "@/content/team";
 
 import { EdText } from "./educators/EdText";
+import { MeetTeam } from "./educators/MeetTeam";
 import { TeamCard } from "./educators/TeamCard";
 
 // Still rendered on the server; only its JavaScript is split off.
@@ -69,22 +66,7 @@ export function Educators() {
             <TeamCard key={entry.id} team={entry} />
           ))}
         </Stagger>
-        <Reveal className="mt-10 text-center laptop:text-left">
-          <Button
-            asChild
-            variant="outline"
-            className="group/team h-auto min-h-12 border-ampy-royal/30 px-6 py-2 text-[15px] text-ampy-royal hover:text-ampy-royal active:bg-surface tablet:text-base"
-          >
-            <Link href="/academic-team">
-              {/* The label's "→" is drawn as the gold icon. */}
-              {team.page.homeLinkLabel.replace(/ →$/, "")}
-              <ArrowRight
-                aria-hidden
-                className="size-5 text-ampy-gold transition-transform group-hover/team:translate-x-1"
-              />
-            </Link>
-          </Button>
-        </Reveal>
+        <MeetTeam />
       </div>
     </section>
   );

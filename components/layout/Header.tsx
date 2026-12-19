@@ -7,18 +7,20 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { BookingTrigger } from "@/components/booking/BookingTrigger";
-import { Logo } from "@/components/brand/Logo";
 import { navItems } from "@/content/navigation";
 import { useSectionInView } from "@/hooks/useSectionInView";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
+import { HeaderLogo } from "./HeaderLogo";
 import { MobileMenu } from "./MobileMenu";
 
 const GLASS_AFTER = 24;
 const HIDE_AFTER = 160;
 /** Ignore scroll wobble smaller than this. */
 const DIRECTION_PX = 12;
+/** From laptops up there is room for the header to stay in view. */
+const STAYS_QUERY = "(min-width: 64rem)";
 
 const sectionId = (href: string) => href.split("#")[1] ?? "";
 const SECTION_IDS = navItems.map(({ href }) => sectionId(href)).filter(Boolean);
@@ -29,6 +31,7 @@ export function Header() {
   const active = useSectionInView(SECTION_IDS, { enabled: pathname === "/" });
 
   const [scrolled, setScrolled] = useState(false);
+  const [goingDown, setGoingDown] = useState(false);
   const [scrolledAway, setScrolledAway] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   const turnedAt = useRef(0);
@@ -37,6 +40,7 @@ export function Header() {
   const [shownOn, setShownOn] = useState(pathname);
   if (shownOn !== pathname) {
     setShownOn(pathname);
+    setGoingDown(false);
     setScrolledAway(false);
   }
 
@@ -52,9 +56,12 @@ export function Header() {
     // During the preloader it must stay put: the wordmark lands on its logo.
     if (jumped || y < HIDE_AFTER || !useAppStore.getState().loaderDone) {
       turnedAt.current = y;
+      setGoingDown(false);
       setScrolledAway(false);
     } else if (Math.abs(y - turnedAt.current) > DIRECTION_PX) {
-      setScrolledAway(y > turnedAt.current);
+      const down = y > turnedAt.current;
+      setGoingDown(down);
+      setScrolledAway(down && !window.matchMedia(STAYS_QUERY).matches);
       turnedAt.current = y;
     }
   });
@@ -90,7 +97,9 @@ export function Header() {
         <div
           aria-hidden
           className={cn(
-            "absolute inset-0 -z-10 glass border-0! transition-opacity duration-300",
+            // Solid: the header's view-transition-name keeps a backdrop
+            // blur from seeing the page, so text would show through sharply.
+            "absolute inset-0 -z-10 bg-white transition-opacity duration-300",
             !scrolled && "opacity-0",
           )}
         >
@@ -98,18 +107,7 @@ export function Header() {
         </div>
 
         <div className="container-ampy flex h-(--header-h) items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="flex min-h-11 shrink-0 items-center rounded-sm"
-          >
-            <span data-header-logo className="block">
-              <Logo
-                priority
-                sizes="(min-width: 90rem) 126px, (min-width: 64rem) 114px, (min-width: 48rem) 102px, 90px"
-                className="h-[30px] w-auto tablet:h-[34px] tablet:w-auto laptop:h-[38px] laptop:w-auto desktop:h-[42px]"
-              />
-            </span>
-          </Link>
+          <HeaderLogo scrollY={scrollY} compact={goingDown} />
 
           <nav aria-label="Main" className="max-laptop:hidden">
             <ul className="flex gap-5 desktop:gap-8">

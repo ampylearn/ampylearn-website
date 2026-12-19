@@ -2,7 +2,6 @@
 
 import "./orbit.css";
 
-import { Atom, Dna, FlaskConical, Sigma, type LucideIcon } from "lucide-react";
 import * as m from "motion/react-m";
 import {
   useEffect,
@@ -12,20 +11,16 @@ import {
   type PointerEvent,
 } from "react";
 
+import { Logo } from "@/components/brand/Logo";
 import { useInViewport } from "@/hooks/useInViewport";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-const ICONS: Record<string, LucideIcon> = {
-  Physics: Atom,
-  Chemistry: FlaskConical,
-  Mathematics: Sigma,
-  Biology: Dna,
-};
+import { SubjectIcon } from "./SubjectIcon";
 
 const TAP_PAUSE_MS = 3000;
 
 /**
- * Subjects circling the "Ed." badge, in CSS 3D (see orbit.css). Decorative: the
+ * Subjects circling the AmpyLearn emblem, in CSS 3D (see orbit.css). Decorative: the
  * text beside it names every subject.
  */
 export function SubjectOrbit({ subjects }: { subjects: string[] }) {
@@ -68,13 +63,18 @@ export function SubjectOrbit({ subjects }: { subjects: string[] }) {
         <div className="orbit-path" />
 
         <div className="orbit-badge">
-          <div className="orbit-disc font-display">Ed.</div>
+          <div className="orbit-disc">
+            <Logo
+              variant="emblem"
+              sizes="(min-width: 80rem) 120px, (min-width: 48rem) 108px, 78px"
+              className="w-[72%] tablet:w-[72%]"
+            />
+          </div>
         </div>
 
         <div className="orbit-plane">
           <div className="orbit-spin">
             {subjects.map((subject, index) => {
-              const Icon = ICONS[subject];
               return (
                 <div
                   key={subject}
@@ -95,7 +95,7 @@ export function SubjectOrbit({ subjects }: { subjects: string[] }) {
                         data-active={tapped === subject}
                         onPointerDown={(event) => onTap(event, subject)}
                       >
-                        {Icon && <Icon />}
+                        <SubjectIcon subject={subject} />
                         {subject}
                       </div>
                     </div>

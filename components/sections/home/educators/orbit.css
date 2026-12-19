@@ -8,7 +8,6 @@
   --chip-w: 130px; /* the widest chip */
   --stage-h: 300px;
   --disc: 110px;
-  --ed: 52px;
   container-type: inline-size;
   width: 100%;
 }
@@ -17,7 +16,6 @@
     --chip-w: 152px;
     --stage-h: 420px;
     --disc: 152px;
-    --ed: 64px;
     max-width: 420px;
     margin-inline: auto;
   }
@@ -138,53 +136,83 @@
     rgb(226 240 255 / 0.92)
   );
   box-shadow: inset 0 -10px 24px rgb(3 99 203 / 0.12);
-  color: var(--color-ampy-navy);
-  font-size: var(--ed);
-  font-weight: 700;
-  line-height: 1;
 }
 
 .orbit-chip {
   position: absolute;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 4px;
   width: max-content;
-  height: 36px;
-  padding-inline: 10px 14px;
-  translate: -50% -50% 40px; /* forward, clear of the rings */
+  height: 52px;
+  padding-inline: 14px;
+  translate: -50% -50% 46px; /* forward: its lower edge must clear the rings */
   pointer-events: auto;
   border: 1px solid var(--color-border-soft);
-  border-radius: 99px;
+  border-radius: 18px;
   background: #fff;
   box-shadow: 0 10px 28px -10px rgb(3 39 120 / 0.3);
   color: var(--color-ampy-navy);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
+  line-height: 1.2;
   touch-action: manipulation;
   transition:
     scale 0.25s ease,
     box-shadow 0.25s ease,
     border-color 0.25s ease;
 }
-.orbit-chip svg {
-  width: 18px;
-  height: 18px;
+.subject-icon {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   color: var(--color-ampy-royal);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.subject-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.subject-icon .subject-dna {
+  width: 53px;
+}
+.subject-icon :is(sup, sub) {
+  position: relative;
+  font-size: 0.62em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+.subject-icon sup {
+  top: -0.62em;
+}
+.subject-icon sub {
+  top: 0.28em;
 }
 @media (min-width: 48rem) {
   .orbit-chip {
-    gap: 8px;
-    height: 44px;
-    padding-inline: 14px 18px;
-    font-size: 15px;
+    gap: 5px;
+    height: 64px;
+    translate: -50% -50% 64px;
+    padding-inline: 18px;
+    border-radius: 22px;
+    font-size: 14.5px;
   }
-}
-/* A 44px touch target around the 36px chip */
-.orbit-chip::after {
-  content: "";
-  position: absolute;
-  inset: -4px 0;
+  .subject-icon {
+    gap: 7px;
+    font-size: 18px;
+  }
+  .subject-icon svg {
+    width: 25px;
+    height: 25px;
+  }
+  .subject-icon .subject-dna {
+    width: 67px;
+  }
 }
 
 .orbit-chip[data-active="true"] {

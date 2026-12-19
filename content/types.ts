@@ -157,7 +157,15 @@ export type ParentReason = {
 
 export type TeamContent = {
   /** `title` is the document's file title; the rest are UI labels. */
-  page: { title: string; navLabel: string; homeLinkLabel: string };
+  page: {
+    title: string;
+    navLabel: string;
+    homeLinkLabel: string;
+    /** Said by the mentor at the door on the Home page, in turn. */
+    welcome: string[];
+    /** Names the button over the mentor, for screen readers. */
+    welcomeTap: string;
+  };
   hero: {
     h1: string;
     subheading: string;

@@ -102,7 +102,7 @@ async function pdfSentences() {
     // A new bullet item starts a new paragraph.
     if (
       raw !== line ||
-      /^(What Happens to Your Pupil|The AmpyLearn Solution|Challenge \d|Ampy [A-Z]\w+ Team|Grades \d|Step \d|\d\. Step)/.test(
+      /^(What Happens to Your Learner|The AmpyLearn Solution|Challenge \d|Ampy [A-Z]\w+ Team|Grades \d|Step \d|\d\. Step)/.test(
         line,
       ) ||
       /\?$/.test(current.at(-1) ?? "") ||

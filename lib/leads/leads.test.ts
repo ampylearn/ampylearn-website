@@ -166,7 +166,7 @@ test("the webhook has the form's labels and no spreadsheet formulas", () => {
     leadJson({ ...lead(), pupilName: "=1+1" }),
   );
   assert.equal(source, "/academic-team");
-  assert.equal(fields["Pupil's Name"], "'=1+1");
+  assert.equal(fields["Learner's Name"], "'=1+1");
   assert.equal(fields["WhatsApp / Mobile Number"], "+919876543210");
   assert.equal(Object.keys(fields).length, 7);
 });

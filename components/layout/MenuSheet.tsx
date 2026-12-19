@@ -100,8 +100,8 @@ export function MenuSheet({
         <div className="relative flex h-(--header-h) shrink-0 items-center justify-between px-5 tablet:px-8">
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <Logo
-            className="h-[30px] w-auto tablet:h-[34px] tablet:w-auto laptop:w-auto"
-            sizes="102px"
+            className="h-[44px] w-auto tablet:h-[52px] tablet:w-auto laptop:w-auto"
+            sizes="156px"
           />
           <SheetClose aria-label="Close menu" className={ICON_BUTTON}>
             <MenuIcon open />

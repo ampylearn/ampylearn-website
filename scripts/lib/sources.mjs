@@ -73,13 +73,22 @@ const UPDATES = {
     "Every child learns differently—and at AmpyLearn, they never have to learn alone. What if your child actually looked forward to studying? Our 1-on-1 live virtual e-learning platform for Grades 6 through 12 goes beyond standard classes to build a learning space designed just for them. We pinpoint hidden learning gaps, craft a personalized roadmap and learning module, and thoughtfully match your child with a mentor who aligns with their mindset—creating a safe, judgment-free space where hesitation disappears and no doubt goes unasked. Because when the fear of learning fades, curiosity takes over—building lasting confidence, helping your child fall in love with learning, and amplifying their academic growth in a way you can truly be proud of.",
 };
 
+/** 2026-12-19: "pupil" is now "learner" everywhere. */
+const pupilToLearner = (line) =>
+  line
+    .replace("learners Pupils", "students Learners")
+    .replaceAll("Pupil", "Learner")
+    .replaceAll("pupil", "learner");
+
 function withUpdates(lines) {
   const from = lines.indexOf("Sub-headline:") + 1;
   const to = lines.indexOf("Primary Call-to-Action Button:");
   if (from === 0 || to < from) throw new Error("Hero paragraph not found");
   return lines
     .toSpliced(from, to - from, UPDATES.heroParagraph)
-    .map((line) => line.replaceAll(UPDATES.oldName, UPDATES.newName));
+    .map((line) =>
+      pupilToLearner(line.replaceAll(UPDATES.oldName, UPDATES.newName)),
+    );
 }
 
 /** The PDF's text with UPDATES applied, line by line, without the "-- 1 of 7 --" page markers. */

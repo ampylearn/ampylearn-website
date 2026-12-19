@@ -16,6 +16,8 @@ export const team: TeamContent = {
     title: "Meet the AmpyLearn Academic Team",
     navLabel: "Academic Team",
     homeLinkLabel: "Meet the AmpyLearn Academic Team →",
+    welcome: ["Come in, meet our team!", "Hello there!", "This way, please!"],
+    welcomeTap: "Say hello",
   },
 
   hero: {

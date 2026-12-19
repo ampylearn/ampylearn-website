@@ -49,7 +49,7 @@ Each request is a `POST` with this body. The names under `fields` are the form's
   "fields": {
     "Parent's Full Name": "…",
     "WhatsApp / Mobile Number": "+91…",
-    "Pupil's Name": "…",
+    "Learner's Name": "…",
     "Current Grade Level": "Grade 8",
     "School Board": "CBSE",
     "Primary Focus Area / Subject(s)": "Physics, Mathematics",
@@ -73,7 +73,7 @@ Google Apps Script cannot read headers. For addresses on `script.google.com` the
    const COLUMNS = [
      "Parent's Full Name",
      "WhatsApp / Mobile Number",
-     "Pupil's Name",
+     "Learner's Name",
      "Current Grade Level",
      "School Board",
      "Primary Focus Area / Subject(s)",
@@ -186,7 +186,7 @@ Before going live, and after every change of driver, use made-up details and tes
 2. Send it empty. Each required field shows an error.
 3. Fill it in and send it. The success message appears.
 4. Confirm that it arrived:
-   - **`email`:** one e-mail, with the pupil's name and grade in the subject, all seven labels, the time in IST and the page. Check the spam folder.
+   - **`email`:** one e-mail, with the learner's name and grade in the subject, all seven labels, the time in IST and the page. Check the spam folder.
    - **`webhook`:** one new row or entry, with the `+` in the phone number. Then change the secret on one side only and send again: the form must show an error.
    - **`email,webhook`:** both arrive. Then break one: the form still succeeds and the log says `partly delivered`.
 5. Break every driver, for example with a wrong API key. The form must show "Something went wrong. Please try again." and keep what was typed.

@@ -10,15 +10,15 @@ The website is built, but some pages are waiting for text and details that only 
 
 A parent fills in the form. Each request contains:
 
-| Field on the form                                              | Required? |
-| -------------------------------------------------------------- | --------- |
-| Parent's Full Name                                             | Yes       |
-| WhatsApp / Mobile Number                                       | Yes       |
-| Pupil's Name                                                   | Yes       |
-| Current Grade Level                                            | Yes       |
-| School Board                                                   | Yes       |
-| Primary Focus Area / Subject(s)                                | Yes       |
-| A note on the pupil's biggest challenge (up to 500 characters) | No        |
+| Field on the form                                                | Required? |
+| ---------------------------------------------------------------- | --------- |
+| Parent's Full Name                                               | Yes       |
+| WhatsApp / Mobile Number                                         | Yes       |
+| Learner's Name                                                   | Yes       |
+| Current Grade Level                                              | Yes       |
+| School Board                                                     | Yes       |
+| Primary Focus Area / Subject(s)                                  | Yes       |
+| A note on the learner's biggest challenge (up to 500 characters) | No        |
 
 The website adds two more items to each request: the date and time it was sent, and the page it was sent from.
 
@@ -76,7 +76,7 @@ The website adds two more items to each request: the date and time it was sent, 
 1. Which services do the terms cover?
 2. Who enters into the agreement? Must it be a parent or guardian, and is there a minimum age?
 3. How are sessions scheduled, and what happens when someone is late or absent?
-4. What conduct is expected from pupils, parents and Educators? Are sessions recorded?
+4. What conduct is expected from learners, parents and Educators? Are sessions recorded?
 5. Who owns the learning materials and simulations, and how may families use them?
 6. What limits of liability apply?
 7. Which law applies, and the courts of which city?

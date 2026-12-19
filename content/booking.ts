@@ -26,10 +26,10 @@ export const booking = {
       },
     },
     pupilName: {
-      label: "Pupil's Name",
+      label: "Learner's Name",
       type: "text",
       required: true,
-      errors: { required: "Please enter the pupil's name." },
+      errors: { required: "Please enter the learner's name." },
     },
     grade: {
       label: "Current Grade Level",
@@ -69,7 +69,7 @@ export const booking = {
     challenge: {
       label: "One Quick Question (Optional)",
       question:
-        "What is the biggest challenge your pupil currently faces in their studies?",
+        "What is the biggest challenge your learner currently faces in their studies?",
       type: "textarea",
       required: false,
     },

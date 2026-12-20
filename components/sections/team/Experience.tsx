@@ -8,7 +8,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import type { CSSProperties } from "react";
 
 import { RichSegments } from "@/components/content/RichSegments";
 import { DrawSVGPath } from "@/components/motion/DrawSVGPath";
@@ -16,8 +15,6 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SplitHeadline } from "@/components/motion/SplitHeadline";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { team } from "@/content/team";
-
-import { DrawnText } from "./DrawnText";
 
 // Still rendered on the server; only its JavaScript and data are split off.
 const Globe = dynamic(() => import("./experience/Globe").then((m) => m.Globe));
@@ -75,20 +72,17 @@ export function Experience() {
               </svg>
 
               <p className="mt-8 max-w-[68ch] text-pretty text-muted-ink">
-                <DrawnText className="marked-text" amount={0.5}>
-                  <RichSegments
-                    segments={paragraph1}
-                    parts={challengeExamples}
-                    renderPart={(phrase) => {
-                      const order = challengeExamples.indexOf(phrase);
-                      return (
-                        <Mark order={order} icon={CHALLENGE_ICONS[order]}>
-                          {phrase}
-                        </Mark>
-                      );
-                    }}
-                  />
-                </DrawnText>
+                <RichSegments
+                  segments={paragraph1}
+                  parts={challengeExamples}
+                  renderPart={(phrase) => (
+                    <Example
+                      icon={CHALLENGE_ICONS[challengeExamples.indexOf(phrase)]}
+                    >
+                      {phrase}
+                    </Example>
+                  )}
+                />
               </p>
 
               <div className="mt-10 space-y-7">
@@ -133,20 +127,18 @@ export function Experience() {
   );
 }
 
-/** A marker drawn behind the text, and an icon that never leaves its first word. */
-function Mark({
-  order,
+/** A phrase in italics, and an icon that never leaves its first word. */
+function Example({
   icon: Icon,
   children,
 }: {
-  order: number;
   icon: LucideIcon;
   children: string;
 }) {
   const space = children.indexOf(" ", 2);
 
   return (
-    <span className="mark" style={{ "--order": order } as CSSProperties}>
+    <em>
       <span className="whitespace-nowrap">
         <Icon
           aria-hidden
@@ -155,7 +147,7 @@ function Mark({
         {children.slice(0, space)}
       </span>
       {children.slice(space)}
-    </span>
+    </em>
   );
 }
 
@@ -173,7 +165,7 @@ function Coverage({
 
   return (
     <div className="flex flex-col gap-3 tablet:items-center laptop:items-start">
-      <p className="flex items-center gap-2 text-[0.8125rem] font-bold tracking-[0.1em] text-ampy-navy uppercase">
+      <p className="flex items-center gap-2 font-sans text-[0.8125rem] font-bold tracking-[0.1em] text-ampy-navy uppercase">
         <span
           aria-hidden
           className="grid size-5 place-items-center rounded-full bg-ampy-royal text-white"

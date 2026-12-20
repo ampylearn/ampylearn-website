@@ -1,5 +1,7 @@
 // VERBATIM client copy from "Meet the AmpyLearn Academic Team.docx", except
-// `page` (file title + UI labels) and `cta` (reused Home page copy).
+// `page` (file title + UI labels), `hero.highlights` (added by the client on
+// 2026-12-20) and `cta` (reused Home page copy). Wording the client changed
+// later is listed in scripts/lib/sources.mjs.
 // Do not edit the wording: npm run check:team-source compares it to the document.
 import { hero as homeHero } from "./home";
 import { site } from "./site";
@@ -15,9 +17,8 @@ export const team: TeamContent = {
   page: {
     title: "Meet the AmpyLearn Academic Team",
     navLabel: "Academic Team",
-    homeLinkLabel: "Meet the AmpyLearn Academic Team →",
-    welcome: ["Come in, meet our team!", "Hello there!", "This way, please!"],
-    welcomeTap: "Say hello",
+    homeHeading: "Meet the Brilliant Minds Shaping AmpyLearn Excellence",
+    welcome: "Come in, meet our team!",
   },
 
   hero: {
@@ -42,11 +43,11 @@ export const team: TeamContent = {
         },
       ],
     ],
-    institutions: [
-      "IIT (BHU) Varanasi",
-      "Miranda House and the University of Delhi",
-      "Banaras Hindu University",
-      "leading state universities",
+    highlights: [
+      "Concept Clarity",
+      "Personalised Learning",
+      "Student Centric Road Maps",
+      "Self Learning Techniques",
     ],
   },
 
@@ -168,7 +169,7 @@ export const team: TeamContent = {
           "We're recognised not only for what our Educators achieved, but for what their learners achieved.",
       },
     ],
-    closingLine: "All that excellence, focused on one child: yours.",
+    closingLine: "All that excellence, focused on one child: Yours.",
   },
 
   experience: {
@@ -205,7 +206,7 @@ export const team: TeamContent = {
     paragraph2: [
       { text: "This experience now goes entirely into " },
       {
-        text: "your child's personalised, one-on-one AmpyLearn sessions",
+        text: "your Child's Personalised One-to-One Interactive AmpyLearn Sessions",
         strong: true,
       },
       {
@@ -228,7 +229,7 @@ export const team: TeamContent = {
       {
         id: "learners-recently",
         sourceNumber: 1,
-        title: "Educators who were learners recently.",
+        title: "Educators who were Enthusiastic Learners Recently.",
         body: 'Our team walked the Grade 6–12 path only a few years ago. They remember the confusion, the pressure and the "aha" moments, so your child feels understood rather than lectured.',
       },
       {

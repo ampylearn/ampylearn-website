@@ -17,7 +17,7 @@ export type NodeLayout = {
 
 export type LayoutName = "mobile" | "tablet" | "laptop";
 
-/** In the order of team.hero.institutions. */
+/** In the order of team.hero.highlights. */
 export const LAYOUTS: Record<LayoutName, NodeLayout[]> = {
   mobile: [
     { x: 22, y: 43, z: 0.2, side: 1 },

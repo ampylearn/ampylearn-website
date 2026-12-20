@@ -14,6 +14,8 @@ setConsoleFunction((type, message, ...rest) => {
 
 type SceneCanvasProps = {
   maxDpr: number;
+  /** Lights with `castShadow` throw soft shadows. */
+  shadows?: boolean;
   /** False stops rendering completely. */
   running: boolean;
   /** The frame rate is too low: lower the quality one step. */
@@ -26,6 +28,7 @@ type SceneCanvasProps = {
 /** The setup every 3D scene on the site shares. */
 export function SceneCanvas({
   maxDpr,
+  shadows = false,
   running,
   onDecline,
   onLost,
@@ -43,6 +46,7 @@ export function SceneCanvas({
 
   return (
     <Canvas
+      shadows={shadows && "percentage"}
       flat // no tone mapping: brand colours stay exact
       dpr={[1, maxDpr]}
       frameloop={running ? "always" : "demand"}

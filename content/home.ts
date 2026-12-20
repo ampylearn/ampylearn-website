@@ -114,7 +114,7 @@ export const educators: EducatorsContent = {
   title: "Young Minds from Premier Universities, United Under One Roof",
   paragraphs: [
     "Behind every effortless learning experience is a mentor who prioritizes the learner above all else. AmpyLearn brings together a passionate collective of young academic minds from India's top universities under one roof—united by a single mission: to elevate your learner's academic journey.",
-    "Every mentor carries the title Ed. (Educator), signifying a dedicated guide whose focus is entirely on learner learning rather than teacher lecturing. Because our Educators have walked the same academic path recently, they relate effortlessly to Grades 6 to 12 learners, turning intimidating topics in Physics, Chemistry, Mathematics, and Biology (PCMB) into engaging, curiosity-sparking conversations.",
+    "Every Educator is a dedicated guide whose focus is entirely on learner learning rather than teacher lecturing. Because our Educators have walked the same academic path recently, they relate effortlessly to Grades 6 to 12 learners, turning intimidating topics in Physics, Chemistry, Mathematics, and Biology (PCMB) into engaging, curiosity-sparking conversations.",
   ],
   subjects: ["Physics", "Chemistry", "Mathematics", "Biology"],
   teamsHeading: "Supported by Our Specialized Internal Teams:",

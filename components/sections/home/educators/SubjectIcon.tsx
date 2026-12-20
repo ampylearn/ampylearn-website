@@ -5,19 +5,18 @@ const ROYAL = "#0363CB";
 const CYAN = "#08D4D4";
 const GOLD = "#EEAB2B";
 
-/** A right triangle, for a² + b² = c². */
-function TriangleArt() {
+/** The area under a curve between two limits: a definite integral. */
+function IntegralArt() {
   return (
-    <svg viewBox="0 0 24 24" fill="none">
+    <svg viewBox="0 0 24 24" fill="none" strokeLinecap="round">
       <path
-        d="M4 3.5v16.5h16.5Z"
+        d="M8 20.5V12C11 7.5 14 12.5 18 7.5V20.5Z"
         fill={CYAN}
-        fillOpacity="0.22"
-        stroke={ROYAL}
-        strokeWidth="2"
-        strokeLinejoin="round"
+        fillOpacity="0.35"
       />
-      <path d="M4 15h5v5" stroke={GOLD} strokeWidth="2" />
+      <path d="M8 20.5V12M18 20.5V7.5" stroke={GOLD} strokeWidth="1.8" />
+      <path d="M3 2.5V20.5H22" stroke={NAVY} strokeWidth="2" />
+      <path d="M4.5 17C9 4 13 15.5 21.5 4" stroke={ROYAL} strokeWidth="2.2" />
     </svg>
   );
 }
@@ -115,9 +114,14 @@ const ICONS: Record<string, ReactNode> = {
   ),
   Mathematics: (
     <>
-      <TriangleArt />
-      <span>
-        a<sup>2</sup>+b<sup>2</sup>=c<sup>2</sup>
+      <IntegralArt />
+      <span className="subject-integral">
+        <span className="subject-integral-sign">∫</span>
+        <span className="subject-limits">
+          <i>b</i>
+          <i>a</i>
+        </span>
+        <i>f</i>(<i>x</i>) <i>dx</i>
       </span>
     </>
   ),

@@ -37,7 +37,7 @@ type ConstellationSceneProps = {
   onReady: () => void;
 };
 
-/** Four institutions, linked around the brand's gold star. */
+/** Four names, linked around the brand's gold star. */
 export function ConstellationScene({
   names,
   breakpoint,

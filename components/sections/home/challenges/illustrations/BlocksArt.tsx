@@ -1,3 +1,5 @@
+import { logoSources } from "@/components/brand/Logo";
+
 const W = 46;
 const H = 28;
 const GAP = 4;
@@ -21,6 +23,8 @@ const LEANING = [
   { column: 3, row: 3 },
 ];
 const MISSING = block(2, 1);
+/** The emblem on the gold block. */
+const EMBLEM = 31;
 const FILLS = ["#032778", "#0363CB", "#0090F0", "#08D4D4"];
 
 export function BlocksArt() {
@@ -54,14 +58,16 @@ export function BlocksArt() {
           <Block key={`${item.column}-${item.row}`} {...item} />
         ))}
       </g>
-      <rect
-        className="blocks-missing"
-        {...MISSING}
-        width={W}
-        height={H}
-        rx="5"
-        fill="#EEAB2B"
-      />
+      <g className="blocks-missing">
+        <rect {...MISSING} width={W} height={H} rx="5" fill="#EEAB2B" />
+        <image
+          href={logoSources.emblem.src}
+          x={MISSING.x + (W - EMBLEM) / 2}
+          y={MISSING.y + (H - EMBLEM) / 2}
+          width={EMBLEM}
+          height={EMBLEM}
+        />
+      </g>
     </svg>
   );
 }

@@ -20,8 +20,9 @@ import { SubjectIcon } from "./SubjectIcon";
 const TAP_PAUSE_MS = 3000;
 
 /**
- * Subjects circling the AmpyLearn emblem, in CSS 3D (see orbit.css). Decorative: the
- * text beside it names every subject.
+ * Subjects circling the AmpyLearn emblem, in CSS 3D (see orbit.css). Pointing at
+ * one, or tapping it, swaps its name for its icon. Decorative: the text beside it names
+ * every subject.
  */
 export function SubjectOrbit({ subjects }: { subjects: string[] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -96,7 +97,7 @@ export function SubjectOrbit({ subjects }: { subjects: string[] }) {
                         onPointerDown={(event) => onTap(event, subject)}
                       >
                         <SubjectIcon subject={subject} />
-                        {subject}
+                        <span className="subject-name">{subject}</span>
                       </div>
                     </div>
                   </div>

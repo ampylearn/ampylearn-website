@@ -49,6 +49,27 @@ const decode = (text) =>
   );
 const squash = (text) => text.replace(/\s+/g, " ").trim();
 
+/** 2026-12-20: wording the client changed after writing the documents. */
+const DOCX_CHANGES = [
+  [
+    "your child's personalised, one-on-one AmpyLearn sessions",
+    "your Child's Personalised One-to-One Interactive AmpyLearn Sessions",
+  ],
+  [
+    "Educators who were learners recently.",
+    "Educators who were Enthusiastic Learners Recently.",
+  ],
+  ["focused on one child: yours.", "focused on one child: Yours."],
+];
+const withDocxChanges = (text) =>
+  DOCX_CHANGES.reduce(
+    (result, [from, to]) =>
+      result.replace(/[‘’]/g, "'").includes(from)
+        ? result.replace(/[‘’]/g, "'").replace(from, to)
+        : result,
+    text,
+  );
+
 /** The Word document's paragraphs, as plain text, in order. */
 export function docxParagraphs(path = DOCX) {
   return unzipEntry(readFileSync(path), "word/document.xml", path)
@@ -60,7 +81,8 @@ export function docxParagraphs(path = DOCX) {
         ),
       ),
     )
-    .filter(Boolean);
+    .filter(Boolean)
+    .map(withDocxChanges);
 }
 
 /** Changes the client asked for after the PDF was written. */
@@ -68,6 +90,10 @@ const UPDATES = {
   // 2026-12-19: the company's new name
   oldName: "Learns Excellence Education Private Limited",
   newName: "AMPYLEARN EXCELLENCE PRIVATE LIMITED",
+  // 2026-12-20: what an Educator is
+  oldEducator:
+    "Every mentor carries the title Ed. (Educator), signifying a dedicated guide whose focus is",
+  newEducator: "Every Educator is a dedicated guide whose focus is",
   // 2026-12-19: a new paragraph in the hero
   heroParagraph:
     "Every child learns differently—and at AmpyLearn, they never have to learn alone. What if your child actually looked forward to studying? Our 1-on-1 live virtual e-learning platform for Grades 6 through 12 goes beyond standard classes to build a learning space designed just for them. We pinpoint hidden learning gaps, craft a personalized roadmap and learning module, and thoughtfully match your child with a mentor who aligns with their mindset—creating a safe, judgment-free space where hesitation disappears and no doubt goes unasked. Because when the fear of learning fades, curiosity takes over—building lasting confidence, helping your child fall in love with learning, and amplifying their academic growth in a way you can truly be proud of.",
@@ -87,7 +113,11 @@ function withUpdates(lines) {
   return lines
     .toSpliced(from, to - from, UPDATES.heroParagraph)
     .map((line) =>
-      pupilToLearner(line.replaceAll(UPDATES.oldName, UPDATES.newName)),
+      pupilToLearner(
+        line
+          .replaceAll(UPDATES.oldName, UPDATES.newName)
+          .replace(UPDATES.oldEducator, UPDATES.newEducator),
+      ),
     );
 }
 

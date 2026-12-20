@@ -1,11 +1,27 @@
 /* The way to the team page: see MeetTeam.tsx and WelcomeScene.tsx. */
 
+/** Light behind the mentor, and rings around him. */
+.meet-rings {
+  background:
+    radial-gradient(
+      circle at 50% 55%,
+      rgb(8 212 212 / 0.42),
+      rgb(3 99 203 / 0.3) 24%,
+      transparent 52%
+    ),
+    repeating-radial-gradient(
+      circle at 50% 55%,
+      transparent 0 118px,
+      rgb(255 255 255 / 0.07) 119px 120px
+    );
+}
+
 /* -------------------------------------------------------------- bubble -- */
 
 .welcome-bubble {
-  transform-origin: 85% 130%;
+  transform-origin: 100% 100%;
   scale: 0;
-  transition: scale 0.5s cubic-bezier(0.34, 1.5, 0.64, 1) 0.5s;
+  transition: scale 0.5s cubic-bezier(0.34, 1.5, 0.64, 1) 0.2s;
 }
 .welcome[data-open="true"] .welcome-bubble {
   scale: 1;
@@ -13,23 +29,12 @@
 .welcome-bubble::after {
   content: "";
   position: absolute;
-  right: 18%;
-  bottom: -9px;
-  width: 20px;
-  height: 11px;
+  right: -9px;
+  bottom: 12px;
+  width: 11px;
+  height: 18px;
   background: #fff;
-  clip-path: polygon(0 0, 100% 0, 85% 100%);
-}
-
-.welcome-words {
-  display: inline-block;
-  animation: welcome-words 0.45s cubic-bezier(0.34, 1.5, 0.64, 1);
-}
-@keyframes welcome-words {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.8);
-  }
+  clip-path: polygon(0 0, 100% 85%, 0 100%);
 }
 
 /* -------------------------------------------------------------- button -- */
@@ -40,37 +45,52 @@
     scale 0.25s ease,
     box-shadow 0.25s ease;
 }
-.meet-team:active .meet-button {
-  scale: 0.98;
+.meet-button:active {
+  scale: 0.97;
 }
 .meet-arrow {
-  animation: meet-arrow 1.5s ease-in-out infinite;
-}
-@keyframes meet-arrow {
-  50% {
-    transform: translateX(6px);
-  }
+  transition: translate 0.25s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .meet-team:hover {
-    .meet-button {
-      scale: 1.03;
-      box-shadow: 0 18px 50px -8px rgb(238 171 43 / 0.9);
+  .meet-button:hover {
+    scale: 1.03;
+    box-shadow: 0 18px 50px -8px rgb(238 171 43 / 0.9);
+    .meet-arrow {
+      translate: 5px 0;
     }
+  }
+}
+
+/*
+ * It appears as the finger comes down. Without JavaScript or motion it is
+ * always there, and the keyboard brings it up at once.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .meet-cta {
+    transition:
+      opacity 0.35s ease 0.75s,
+      translate 0.6s cubic-bezier(0.34, 1.5, 0.64, 1) 0.75s,
+      scale 0.6s cubic-bezier(0.34, 1.5, 0.64, 1) 0.75s;
+  }
+  .welcome[data-pointing="false"] .meet-cta:not(:focus-within) {
+    opacity: 0;
+    translate: 0 -36px;
+    scale: 0.7;
+    pointer-events: none;
+    transition: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .welcome-bubble,
-  .welcome-words,
+  .meet-button,
   .meet-arrow {
-    animation: none !important;
-    transition: none !important;
+    transition: none;
   }
   .welcome .welcome-bubble {
     scale: 1;
   }
-  .meet-team .meet-button {
+  .meet-button:is(:hover, :active) {
     scale: 1;
   }
 }

@@ -23,9 +23,8 @@ const TeamHeroCanvas = dynamic(
 );
 
 /**
- * The institutions as a constellation around the gold star: a band below the
- * text up to tablet, the right column from laptop. Decorative: the names are
- * already in the text.
+ * What we offer, as a constellation around the gold star: a band below the
+ * text up to tablet, the right column from laptop.
  */
 export function TeamHeroVisual({ names }: { names: string[] }) {
   const ref = useRef<HTMLDivElement>(null);

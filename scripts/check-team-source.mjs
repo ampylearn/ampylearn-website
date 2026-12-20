@@ -15,6 +15,7 @@ const paragraphs = docxParagraphs(DOCX);
 /* ------------------------------------------------------- collect the content */
 
 // Not from the document: `page` is its file name + UI labels, `cta` is Home copy.
+// Nor is `hero.highlights`, which the client added later.
 const NOT_FROM_DOCUMENT = new Set(["page", "cta"]);
 const content = Object.fromEntries(
   Object.entries(team).filter(([key]) => !NOT_FROM_DOCUMENT.has(key)),
@@ -22,12 +23,7 @@ const content = Object.fromEntries(
 
 // Repeats of text stored elsewhere: must be in the document, but must not hide
 // a gap in the main copy.
-const REPEATS = new Set([
-  "institutions",
-  "challengeExamples",
-  "closingTriadParts",
-  "countUp",
-]);
+const REPEATS = new Set(["challengeExamples", "closingTriadParts", "countUp"]);
 
 const strings = [];
 (function collect(value, path, repeat) {
@@ -35,7 +31,7 @@ const strings = [];
     strings.push({ path, text: normalise(value), repeat });
   else if (value && typeof value === "object")
     for (const [key, child] of Object.entries(value))
-      if (key !== "id")
+      if (key !== "id" && key !== "highlights")
         collect(child, `${path}.${key}`, repeat || REPEATS.has(key));
 })(content, "team", false);
 

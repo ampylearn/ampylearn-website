@@ -1,165 +1,187 @@
 "use client";
 
-import type { Ref, RefObject } from "react";
-import { SphereGeometry, type Group } from "three";
+import type { Ref } from "react";
+import { DoubleSide, type Group } from "three";
 
-import { getGlowTexture } from "../hero/GoldStar";
-import { MOUTH, TEETH, type Look } from "./config";
-import { Hair } from "./Hair";
+import { GLASSES, HAIR, SKIN } from "./config";
+import { brow, EYE, HAIR_CAP, HEAD } from "./face";
+import { limb, sheet, signedPower } from "./geometry";
 
 const SIDES = [-1, 1];
+const BROWS = SIDES.map(brow);
 
-/** One smooth shape: a ball whose lower half narrows into a jaw. */
-const SKULL = new SphereGeometry(1, 48, 40);
-const points = SKULL.attributes.position;
-for (let i = 0; i < points.count; i++) {
-  const x = points.getX(i);
-  const y = points.getY(i);
-  const z = points.getZ(i);
-  const jaw = Math.min(y, 0) ** 2;
-  points.setXYZ(
-    i,
-    x * 0.56 * (1 - jaw * 0.26),
-    0.58 + y * (y < 0 ? 0.66 : 0.6),
-    z * 0.55 * (1 - jaw * 0.12) + jaw * 0.05,
-  );
-}
-SKULL.computeVertexNormals();
+/** The glasses: bold, dark and softly squared. */
+const WIRE = 0.012;
+const FRAME = sheet(
+  72,
+  8,
+  (row, column) => {
+    const angle = row * Math.PI * 2;
+    const turn = column * Math.PI * 2;
+    const grow = Math.cos(turn) * WIRE;
+    const x = signedPower(Math.cos(angle), 0.72) * (0.113 + grow);
+    const y = signedPower(Math.sin(angle), 0.72) * (0.092 + grow);
+    return [x, y, Math.sin(turn) * WIRE - x * x * 0.6];
+  },
+  { closed: true },
+);
+const BRIDGE = limb(
+  [
+    [-0.034, 0.012, 0],
+    [0, 0.022, 0.012],
+    [0.034, 0.012, 0],
+  ],
+  [
+    [0, WIRE],
+    [1, WIRE],
+  ],
+);
+const TEMPLES = SIDES.map((side) =>
+  limb(
+    [
+      [side * 0.262, 0.03, 0.378],
+      [side * 0.318, 0.028, 0.28],
+      [side * 0.35, 0.02, 0.06],
+      [side * 0.345, -0.01, -0.06],
+    ],
+    [
+      [0, WIRE],
+      [1, WIRE],
+    ],
+  ),
+);
+
+const EARS = SIDES.map((side) =>
+  sheet(
+    28,
+    28,
+    (row, column) => {
+      // A shell: thick at its rim, hollow in the middle.
+      const angle = column * Math.PI * 2;
+      const turn = row * Math.PI;
+      const radius = Math.sin(turn);
+      const hollow = Math.cos(turn) > 0 ? -0.022 * (1 - radius) : 0;
+      return [
+        side * (0.346 + Math.cos(turn) * 0.02 + hollow),
+        -0.025 + Math.sin(angle) * radius * 0.1,
+        -0.035 + Math.cos(angle) * radius * 0.056,
+      ];
+    },
+    { closed: true },
+  ),
+);
+
+/** How far the upper and lower lid reach over the eye, as an angle. */
+const UPPER = 1.04;
+const LOWER = 1.16;
+const LID = EYE.radius + 0.004;
 
 type HeadProps = {
-  look: Look;
-  eyes: Ref<Group>;
-  pupils: RefObject<(Group | null)[]>;
+  leftLid: Ref<Group>;
+  rightLid: Ref<Group>;
   brows: Ref<Group>;
 };
 
-/** The neck is at y = 0. It looks along +z. */
-export function Head({ look, eyes, pupils, brows }: HeadProps) {
-  const { skin, hair, hairStyle, glasses } = look;
-  const face = <meshStandardMaterial color={skin} roughness={0.5} />;
-  const rim = <meshStandardMaterial color={glasses} roughness={0.25} />;
+/** Looks along +z. Sizes are in heads: see face.ts. */
+export function Head({ leftLid, rightLid, brows }: HeadProps) {
+  const skin = (
+    <meshStandardMaterial color={SKIN} roughness={0.62} side={DoubleSide} />
+  );
+  const rim = (
+    <meshStandardMaterial
+      color={GLASSES}
+      roughness={0.35}
+      metalness={0.3}
+      side={DoubleSide}
+    />
+  );
 
   return (
     <>
-      <mesh geometry={SKULL}>{face}</mesh>
-      {SIDES.map((side) => (
-        <mesh
-          key={side}
-          position={[side * 0.57, 0.52, 0]}
-          scale={[0.07, 0.12, 0.09]}
-        >
-          <sphereGeometry args={[1, 16, 12]} />
-          {face}
-        </mesh>
-      ))}
-      <mesh position={[0, 0.475, 0.555]} scale={[0.068, 0.075, 0.07]}>
-        <sphereGeometry args={[1, 16, 12]} />
-        {face}
+      <mesh geometry={HEAD}>
+        <meshStandardMaterial vertexColors roughness={0.62} side={DoubleSide} />
+      </mesh>
+      <mesh geometry={HAIR_CAP}>
+        <meshStandardMaterial color={HAIR} roughness={0.5} side={DoubleSide} />
       </mesh>
 
-      <group ref={eyes} position-y={0.62}>
-        {SIDES.map((side, index) => (
+      <group ref={brows}>
+        {BROWS.map((shape, index) => (
+          <mesh key={index} geometry={shape}>
+            <meshStandardMaterial
+              color={HAIR}
+              roughness={0.9}
+              side={DoubleSide}
+            />
+          </mesh>
+        ))}
+      </group>
+
+      {SIDES.map((side, index) => (
+        <group key={side}>
+          <mesh geometry={EARS[index]}>{skin}</mesh>
+
           <group
-            key={side}
-            position={[side * 0.205, 0, 0.475]}
-            rotation-y={side * 0.22}
+            position={[side * EYE.x, EYE.y, EYE.z]}
+            rotation-y={side * 0.1}
+            scale-x={1.04}
           >
-            <mesh scale={[0.095, 0.092, 0.06]}>
-              <sphereGeometry args={[1, 24, 18]} />
-              <meshStandardMaterial color="#ffffff" roughness={0.25} />
+            <mesh>
+              <sphereGeometry args={[EYE.radius, 32, 24]} />
+              <meshStandardMaterial color="#cfcac6" roughness={0.3} />
             </mesh>
-            <group
-              ref={(group) => {
-                pupils.current[index] = group;
-              }}
-            >
-              <mesh position-z={0.045} scale={[0.06, 0.064, 0.035]}>
-                <sphereGeometry args={[1, 20, 16]} />
-                <meshStandardMaterial color="#2b1511" roughness={0.12} />
+            {/* Iris, pupil and the light in them, looking at the visitor */}
+            <group rotation-y={side * -0.03}>
+              <mesh rotation-x={Math.PI / 2}>
+                <sphereGeometry
+                  args={[EYE.radius + 0.0008, 28, 8, 0, Math.PI * 2, 0, 0.52]}
+                />
+                <meshStandardMaterial color="#5b3013" roughness={0.25} />
               </mesh>
-              <mesh position={[0.02, 0.024, 0.078]}>
-                <sphereGeometry args={[0.015, 10, 8]} />
+              <mesh rotation-x={Math.PI / 2}>
+                <sphereGeometry
+                  args={[EYE.radius + 0.0016, 20, 6, 0, Math.PI * 2, 0, 0.27]}
+                />
+                <meshBasicMaterial color="#0a0504" />
+              </mesh>
+              <mesh position={[0.016, 0.019, EYE.radius - 0.002]}>
+                <sphereGeometry args={[0.0085, 12, 10]} />
                 <meshBasicMaterial color="#ffffff" />
               </mesh>
             </group>
-          </group>
-        ))}
-      </group>
 
-      <group ref={brows}>
-        {SIDES.map((side) => (
-          <mesh
-            key={side}
-            position={[side * 0.215, 0.775, 0.485]}
-            rotation={[0, side * 0.35, Math.PI / 2 - side * 0.16]}
-          >
-            <capsuleGeometry args={[0.03, 0.14, 6, 12]} />
-            <meshStandardMaterial color={hair} roughness={0.7} />
-          </mesh>
-        ))}
-      </group>
-
-      {glasses && (
-        <group position={[0, 0.615, 0.56]}>
-          {SIDES.map((side) => (
-            <group key={side}>
-              <mesh position-x={side * 0.21} rotation-y={side * 0.18}>
-                <torusGeometry args={[0.15, 0.017, 12, 40]} />
-                {rim}
+            {/* The upper lid and its lashes turn forward in a blink. */}
+            <group ref={index === 0 ? leftLid : rightLid}>
+              <mesh>
+                <sphereGeometry
+                  args={[LID, 32, 16, 0, Math.PI * 2, 0, UPPER]}
+                />
+                {skin}
               </mesh>
-              <mesh
-                position={[side * 0.455, 0.03, -0.24]}
-                rotation={[Math.PI / 2, 0, side * 0.4]}
-              >
-                <capsuleGeometry args={[0.016, 0.46, 4, 10]} />
-                {rim}
+              <mesh position-y={Math.cos(UPPER) * LID} rotation-x={Math.PI / 2}>
+                <torusGeometry args={[Math.sin(UPPER) * LID, 0.0052, 8, 40]} />
+                <meshStandardMaterial color="#1d100c" roughness={0.8} />
               </mesh>
             </group>
-          ))}
-          <mesh position-y={0.02} rotation-z={Math.PI / 2}>
-            <capsuleGeometry args={[0.016, 0.09, 4, 10]} />
+            <mesh rotation-x={Math.PI}>
+              <sphereGeometry args={[LID, 32, 16, 0, Math.PI * 2, 0, LOWER]} />
+              {skin}
+            </mesh>
+          </group>
+
+          <mesh
+            geometry={FRAME}
+            position={[side * 0.146, -0.004, 0.43]}
+            rotation-y={side * 0.16}
+          >
             {rim}
           </mesh>
+          <mesh geometry={TEMPLES[index]}>{rim}</mesh>
         </group>
-      )}
-
-      <group position={[0, 0.275, 0.503]} rotation-x={0.28}>
-        <mesh>
-          <shapeGeometry args={[MOUTH, 20]} />
-          <meshStandardMaterial color="#7a1f25" roughness={0.6} />
-        </mesh>
-        <mesh position-z={0.004}>
-          <shapeGeometry args={[TEETH, 16]} />
-          <meshBasicMaterial color="#ffffff" />
-        </mesh>
-      </group>
-      {/* Rosy cheeks */}
-      {SIDES.map((side) => (
-        <mesh
-          key={side}
-          position={[side * 0.37, 0.41, 0.465]}
-          rotation={[0.15, side * 0.65, 0]}
-        >
-          <planeGeometry args={[0.3, 0.24]} />
-          <meshBasicMaterial
-            map={getGlowTexture()}
-            color="#ff6f5e"
-            transparent
-            opacity={0.2}
-            depthWrite={false}
-          />
-        </mesh>
       ))}
-
-      {look.earrings &&
-        SIDES.map((side) => (
-          <mesh key={side} position={[side * 0.6, 0.36, 0.08]}>
-            <sphereGeometry args={[0.04, 14, 12]} />
-            <meshStandardMaterial color="#f3b02f" roughness={0.3} />
-          </mesh>
-        ))}
-
-      <Hair style={hairStyle} color={hair} />
+      <mesh geometry={BRIDGE} position-z={0.43}>
+        {rim}
+      </mesh>
     </>
   );
 }

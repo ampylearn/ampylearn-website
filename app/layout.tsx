@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { Fraunces, Plus_Jakarta_Sans, Tinos } from "next/font/google";
 
 import { LazyBookingRoot } from "@/components/booking/LazyBookingRoot";
 import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
@@ -45,6 +45,17 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-sans",
 });
 
+// Stands in for Times New Roman, with the same letter widths, on devices without
+// it (Android). Not preloaded: the others never download it.
+const tinos = Tinos({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+  preload: false,
+  variable: "--font-tinos",
+});
+
 export const metadata: Metadata = {
   title: { default: site.brand, template: `%s | ${site.brand}` },
   description: site.description,
@@ -69,7 +80,7 @@ export default function RootLayout({
     <html
       lang="en-IN"
       suppressHydrationWarning // loaderScript adds data-loader
-      className={`${fraunces.variable} ${frauncesItalic.variable} ${plusJakartaSans.variable} antialiased`}
+      className={`${fraunces.variable} ${frauncesItalic.variable} ${plusJakartaSans.variable} ${tinos.variable} antialiased`}
     >
       <head>
         {/* Must run before the first paint. */}

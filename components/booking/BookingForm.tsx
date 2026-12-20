@@ -428,7 +428,7 @@ export function BookingForm({
                     <p
                       aria-hidden
                       data-generated
-                      className="text-right text-xs text-muted-ink"
+                      className="text-right font-sans text-xs text-muted-ink"
                     >
                       {challenge.length}/{CHALLENGE_MAX}
                     </p>
@@ -452,7 +452,7 @@ export function BookingForm({
             role="status"
             aria-live="polite"
             className={cn(
-              "text-center text-sm font-medium text-destructive",
+              "text-center font-sans text-sm font-medium text-destructive",
               status && "mb-3",
             )}
           >

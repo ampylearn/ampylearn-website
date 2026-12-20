@@ -194,7 +194,15 @@ const UI_LABELS = [
     strings(field.errors ?? {}),
   ),
   team.page.navLabel,
-  team.page.homeLinkLabel,
+  // Added by the client on 2026-12-20:
+  team.page.homeHeading,
+  team.page.welcome,
+  ...team.hero.highlights,
+  // The formulas on the subjects' icons
+  "E=mc2",
+  "H2O",
+  "∫",
+  "dx",
   "Length", // the pendulum simulation's slider
   "(required)", // screen readers, after the subjects label
   "Skip",

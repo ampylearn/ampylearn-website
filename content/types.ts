@@ -160,18 +160,17 @@ export type TeamContent = {
   page: {
     title: string;
     navLabel: string;
-    homeLinkLabel: string;
-    /** Said by the mentor at the door on the Home page, in turn. */
-    welcome: string[];
-    /** Names the button over the mentor, for screen readers. */
-    welcomeTap: string;
+    /** The Home page button that leads to this page. */
+    homeHeading: string;
+    /** Said by the mentor on the Home page. */
+    welcome: string;
   };
   hero: {
     h1: string;
     subheading: string;
     paragraphs: Segment[][];
-    /** Decorative visual only: split from paragraph 2. */
-    institutions: string[];
+    /** What we offer, around the star in the visual. Exactly four. */
+    highlights: string[];
   };
   excellence: {
     headingEmoji: string;

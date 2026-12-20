@@ -1,11 +1,12 @@
 # AmpyLearn: project rules
 ## Content
 - All visible copy lives in /content/*.ts and is VERBATIM from the client's "AmpyLearn Website content" PDF.
+- Wording the client changed later is listed in scripts/lib/sources.mjs.
 - Never invent, rewrite, shorten or "improve" copy. No new stats, testimonials, names, prices or claims.
 - Only short UI labels (nav items, aria-labels, button icons) may be added.
 ## Brand
 - White theme. Text = navy #032778 / royal #0363CB. Cyan #08D4D4, aqua #0BEBD8 and gold #EEAB2B are decorative only (never body text on white).
-- Display font Fraunces, body Plus Jakarta Sans.
+- Display font Fraunces, UI Plus Jakarta Sans, paragraphs (`<p>`) Times New Roman. A `<p>` used as a label or tagline sets `font-sans` or `font-display`.
 - Motifs from the logo: ascending staircase, swoosh arc, gold star, climbing figure, graduation cap.
 ## Responsive (equal priority)
 - Breakpoints: mobile default (360–767), tablet: 768, laptop: 1024, desktop: 1440.

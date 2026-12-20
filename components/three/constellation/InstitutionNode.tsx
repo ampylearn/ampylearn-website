@@ -34,7 +34,7 @@ type InstitutionNodeProps = {
   onActive: (active: boolean) => void;
 };
 
-/** A glowing point with the institution's name. */
+/** A glowing point with its name. */
 export function InstitutionNode({
   index,
   name,
@@ -119,7 +119,6 @@ export function InstitutionNode({
       <Html center calculatePosition={placePill} zIndexRange={[4, 1]}>
         <InstitutionPill
           ref={measure}
-          index={index}
           name={name}
           active={active}
           className="pointer-events-auto"

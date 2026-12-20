@@ -50,25 +50,17 @@ const percent = (value: number) => `${value * 100}%`;
 const origin = ({ x, y }: { x: number; y: number }) =>
   `${percent(x)} ${percent(y)}`;
 
-type HeaderLogoProps = {
-  scrollY: MotionValue<number>;
-  /** Scrolling down: show the emblem instead of the full name. */
-  compact: boolean;
-};
-
 /**
- * The header's logo. Scrolling down folds the wordmark into the emblem;
- * scrolling up, pointing at it or focusing it opens it again. It leans towards
- * the mouse, which carries a light. Only light is laid over the artwork, which
+ * The header's logo. Pointing at it folds the wordmark into the emblem; moving
+ * away opens it again. It leans towards the mouse, which carries a light. Only light is laid over the artwork, which
  * itself is never redrawn.
  *
  * Motion, not GSAP: the layout is on every page, and not all of them load GSAP.
  */
-export function HeaderLogo({ scrollY, compact }: HeaderLogoProps) {
+export function HeaderLogo({ scrollY }: { scrollY: MotionValue<number> }) {
   const reduced = useReducedMotion();
   const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const folded = compact && !hovered && !focused && !reduced;
+  const folded = hovered && !reduced;
 
   /** 0 = wordmark, 1 = emblem. A spring, so it can turn back halfway. */
   const morph = useSpring(0, MORPH);
@@ -171,8 +163,6 @@ export function HeaderLogo({ scrollY, compact }: HeaderLogoProps) {
       onPointerEnter={(event) => setHovered(event.pointerType === "mouse")}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
-      onFocus={(event) => setFocused(event.target.matches(":focus-visible"))}
-      onBlur={() => setFocused(false)}
     >
       <span data-header-logo className="block">
         <m.span
@@ -201,8 +191,8 @@ export function HeaderLogo({ scrollY, compact }: HeaderLogoProps) {
             >
               <Logo
                 priority
-                sizes="(min-width: 90rem) 186px, (min-width: 64rem) 162px, (min-width: 48rem) 156px, 132px"
-                className="h-[44px] w-auto tablet:h-[52px] tablet:w-auto laptop:h-[54px] laptop:w-auto desktop:h-[62px]"
+                sizes="(min-width: 90rem) 216px, (min-width: 70rem) 192px, (min-width: 48rem) 180px, 150px"
+                className="h-[50px] w-auto tablet:h-[60px] tablet:w-auto laptop:w-auto min-[70rem]:h-[64px] desktop:h-[72px]"
               />
               {!reduced && <Light mask={logoSources.wordmark.src} {...light} />}
             </m.span>
@@ -225,7 +215,7 @@ export function HeaderLogo({ scrollY, compact }: HeaderLogoProps) {
                   <Logo
                     variant="emblem"
                     priority
-                    sizes="71px"
+                    sizes="82px"
                     className="size-full tablet:w-full"
                   />
                   <Light mask={logoSources.emblem.src} {...light} />

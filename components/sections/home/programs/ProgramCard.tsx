@@ -39,7 +39,7 @@ export function ProgramCard({ band }: { band: ProgramBand }) {
       <h3 className="mt-5 text-[2rem] leading-tight font-semibold text-balance min-[900px]:max-laptop:text-[1.625rem] laptop:max-desktop:text-[1.875rem] desktop:text-[2.5rem]">
         {band.grades}
       </h3>
-      <p className="mt-3 w-fit rounded-2xl bg-white px-3.5 py-1.5 text-[0.9375rem] leading-snug font-semibold text-ampy-royal">
+      <p className="mt-3 w-fit rounded-2xl bg-white px-3.5 py-1.5 font-sans text-[0.9375rem] leading-snug font-semibold text-ampy-royal">
         {band.tagline}
       </p>
       <p className="mt-4 mb-6 text-ampy-navy">{band.body}</p>

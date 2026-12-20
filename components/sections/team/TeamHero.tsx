@@ -18,7 +18,7 @@ const HEADING_ID = "team-intro-title";
  * whole hero when the web font arrives and a line wraps differently.
  */
 export function TeamHero() {
-  const { h1, subheading, paragraphs, institutions } = team.hero;
+  const { h1, subheading, paragraphs, highlights } = team.hero;
   const [intro, background] = paragraphs;
 
   return (
@@ -58,8 +58,14 @@ export function TeamHero() {
               </DrawnText>
             </Reveal>
           </div>
+          {/* The visual beside this is hidden from screen readers. */}
+          <ul className="sr-only">
+            {highlights.map((name) => (
+              <li key={name}>{name}</li>
+            ))}
+          </ul>
         </div>
-        <TeamHeroVisual names={institutions} />
+        <TeamHeroVisual names={highlights} />
       </div>
       {/* Lifted by whatever part of the hero is below the first screen. Desktop
           text reaches the middle, so there it needs a taller screen. */}

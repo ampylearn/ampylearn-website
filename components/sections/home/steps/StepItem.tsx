@@ -50,7 +50,7 @@ export function StepItem({ step, index, pinned, reached }: StepItemProps) {
               {numeral}
             </span>
           </div>
-          <p className="text-sm font-bold tracking-wide text-ampy-royal">
+          <p className="font-sans text-sm font-bold tracking-wide text-ampy-royal">
             {label}
           </p>
           <h3 className="step-title mt-1 font-semibold">{step.shortTitle}</h3>

@@ -69,7 +69,6 @@ export function ConstellationFallback({
           <span className="absolute size-[75px] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(8_212_212/0.6),rgb(8_212_212/0.2)_40%,transparent)]" />
           <span className="absolute size-[18px] -translate-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,var(--color-ampy-sky),var(--color-ampy-royal)_60%)]" />
           <InstitutionPill
-            index={index}
             name={name}
             className={cn(
               "absolute -translate-x-1/2",

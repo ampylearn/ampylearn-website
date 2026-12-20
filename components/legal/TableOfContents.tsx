@@ -77,7 +77,9 @@ export function TocSidebar({ items }: { items: TocItem[] }) {
       data-lenis-prevent=""
       className="sticky top-[calc(var(--header-h)+32px)] max-h-[calc(100svh-var(--header-h)-64px)] overflow-y-auto overscroll-auto! max-laptop:hidden print:hidden"
     >
-      <p className="pl-5 text-sm font-semibold text-ampy-navy">{LABEL}</p>
+      <p className="pl-5 font-sans text-sm font-semibold text-ampy-navy">
+        {LABEL}
+      </p>
       <ol className="mt-3 border-l border-border-soft">
         {items.map(({ id, heading }) => (
           <li key={id} className="relative">

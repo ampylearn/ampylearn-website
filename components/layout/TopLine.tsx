@@ -8,7 +8,7 @@ export function TopLine() {
       aria-label={site.brand}
       className="bg-gradient-brand-deep text-white"
     >
-      <p className="container-ampy flex min-h-8 items-center justify-center py-1 text-center text-[11.5px] leading-snug tracking-[0.02em] tablet:text-[13px]">
+      <p className="container-ampy flex min-h-8 items-center justify-center py-1 text-center font-sans text-[11.5px] leading-snug tracking-[0.02em] tablet:text-[13px]">
         <span className="text-balance">
           <StarBurst className="mr-1.5 inline-block size-4 align-[-0.25em]" />
           {site.initiativeLine}

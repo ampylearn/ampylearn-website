@@ -31,7 +31,6 @@ export function Header() {
   const active = useSectionInView(SECTION_IDS, { enabled: pathname === "/" });
 
   const [scrolled, setScrolled] = useState(false);
-  const [goingDown, setGoingDown] = useState(false);
   const [scrolledAway, setScrolledAway] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   const turnedAt = useRef(0);
@@ -40,7 +39,6 @@ export function Header() {
   const [shownOn, setShownOn] = useState(pathname);
   if (shownOn !== pathname) {
     setShownOn(pathname);
-    setGoingDown(false);
     setScrolledAway(false);
   }
 
@@ -56,11 +54,9 @@ export function Header() {
     // During the preloader it must stay put: the wordmark lands on its logo.
     if (jumped || y < HIDE_AFTER || !useAppStore.getState().loaderDone) {
       turnedAt.current = y;
-      setGoingDown(false);
       setScrolledAway(false);
     } else if (Math.abs(y - turnedAt.current) > DIRECTION_PX) {
       const down = y > turnedAt.current;
-      setGoingDown(down);
       setScrolledAway(down && !window.matchMedia(STAYS_QUERY).matches);
       turnedAt.current = y;
     }
@@ -107,10 +103,10 @@ export function Header() {
         </div>
 
         <div className="container-ampy flex h-(--header-h) items-center justify-between gap-4">
-          <HeaderLogo scrollY={scrollY} compact={goingDown} />
+          <HeaderLogo scrollY={scrollY} />
 
           <nav aria-label="Main" className="max-laptop:hidden">
-            <ul className="flex gap-5 desktop:gap-8">
+            <ul className="flex gap-5 laptop:max-[70rem]:gap-2.5 desktop:gap-8">
               {navItems.map(({ label, href }) => {
                 const id = sectionId(href);
                 const current = id ? active === id : pathname === href;

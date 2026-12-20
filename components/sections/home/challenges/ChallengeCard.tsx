@@ -42,7 +42,7 @@ export function ChallengeCard({
     >
       <div className="flex min-w-0 flex-col p-5 pb-2 min-[900px]:justify-center min-[900px]:pb-8 tablet:p-8 tablet:pb-4 pinned:p-7 desktop:pinned:p-9">
         <div className="flex items-start justify-between gap-4">
-          <p className="flex items-center gap-2 pt-1 text-xs font-bold tracking-[0.06em] text-muted-ink uppercase">
+          <p className="flex items-center gap-2 pt-1 font-sans text-xs font-bold tracking-[0.06em] text-muted-ink uppercase">
             <span
               aria-hidden
               className="size-2 shrink-0 rounded-full bg-muted-ink/40"
@@ -81,7 +81,7 @@ export function ChallengeCard({
           />
         </div>
         <div className="p-1 pt-4 tablet:pt-5">
-          <p className="flex items-center gap-2 text-xs font-bold tracking-[0.06em] text-ampy-royal uppercase">
+          <p className="flex items-center gap-2 font-sans text-xs font-bold tracking-[0.06em] text-ampy-royal uppercase">
             <StarBurst className="challenge-star size-5 shrink-0" />
             {content.solutionLabel}
           </p>

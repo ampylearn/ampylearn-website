@@ -218,6 +218,12 @@
     }
   }
 
+  /* Running text. A <p> that is really a label or a tagline says so itself,
+     with font-sans or font-display. */
+  p {
+    font-family: "Times New Roman", Times, var(--font-tinos), serif;
+  }
+
   h1,
   h2,
   h3,
@@ -509,7 +515,6 @@ html[data-animations="paused"]
     .gradient-shimmer,
     .orbit-spin,
     .orbit-unspin,
-    .meet-arrow,
     .glass-q-float,
     .glass-q-spin,
     .challenge-star

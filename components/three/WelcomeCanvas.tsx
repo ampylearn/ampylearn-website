@@ -9,9 +9,7 @@ import { WelcomeScene3D } from "./welcome/WelcomeScene3D";
 
 type WelcomeCanvasProps = {
   tier: Exclude<DeviceTier, "low">;
-  open: boolean;
-  eager: boolean;
-  cheers: number;
+  pointing: boolean;
   /** False stops rendering completely. */
   running: boolean;
   /** The scene is drawn. */
@@ -30,6 +28,7 @@ export default function WelcomeCanvas({
   const [declined, setDeclined] = useState(false);
   return (
     <SceneCanvas
+      shadows
       maxDpr={declined ? 1 : tier === "high" ? 1.75 : 1.5}
       running={running}
       onDecline={() => setDeclined(true)}

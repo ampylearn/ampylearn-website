@@ -26,7 +26,7 @@ const counts: [name: string, actual: number, expected: number][] = [
   ["grade options", fields.grade.options.length, 7],
   ["board options", fields.board.options.length, 5],
   ["subject options", fields.subjects.options.length, 5],
-  ["team institutions", team.hero.institutions.length, 4],
+  ["team highlights", team.hero.highlights.length, 4],
   ["team achievements", team.excellence.items.length, 10],
   ["team curricula", team.experience.curricula.items.length, 5],
   ["team examinations", team.experience.examinations.items.length, 4],
@@ -115,7 +115,7 @@ for (const { href } of navigation.navItems) {
 const textOf = (segments: Segment[]) =>
   segments.map(({ text }) => text).join("");
 
-const { hero: teamHero, excellence, experience } = team;
+const { excellence, experience } = team;
 
 const paragraph1 = textOf(experience.paragraph1);
 for (const phrase of experience.challengeExamples) {
@@ -135,15 +135,6 @@ for (const { id, claim, benefit, countUp = [] } of excellence.items) {
   if (!benefit.endsWith("."))
     problems.push(`${id}: benefit does not end with "."`);
 }
-
-const introParagraph = teamHero.paragraphs[1];
-const named = teamHero.institutions.slice(0, -1).join(", ");
-const unnamed = teamHero.institutions.at(-1);
-if (
-  introParagraph.find(({ strong }) => strong)?.text !== named ||
-  !textOf(introParagraph).includes(`${named}, and ${unnamed}.`)
-)
-  problems.push("team.hero: institutions do not match paragraph 2");
 
 if (!booking.successTitle && !booking.successMessage)
   problems.push("booking: set successTitle or successMessage");

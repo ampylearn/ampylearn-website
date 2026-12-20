@@ -196,7 +196,6 @@ const UI_LABELS = [
   team.page.navLabel,
   // Added by the client on 2026-12-20:
   team.page.homeHeading,
-  team.page.welcome,
   ...team.hero.highlights,
   // The formulas on the subjects' icons
   "E=mc2",

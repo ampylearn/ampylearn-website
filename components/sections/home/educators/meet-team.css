@@ -1,6 +1,6 @@
-/* The way to the team page: see MeetTeam.tsx and WelcomeScene.tsx. */
+/* The way to the team page: see MeetTeam.tsx and Presenter.tsx. */
 
-/** Light behind the mentor, and rings around him. */
+/** Light behind the presenter, and rings around him. */
 .meet-rings {
   background:
     radial-gradient(
@@ -16,34 +16,23 @@
     );
 }
 
-/* -------------------------------------------------------------- bubble -- */
-
-.welcome-bubble {
-  transform-origin: 100% 100%;
-  scale: 0;
-  transition: scale 0.5s cubic-bezier(0.34, 1.5, 0.64, 1) 0.2s;
-}
-.welcome[data-open="true"] .welcome-bubble {
-  scale: 1;
-}
-.welcome-bubble::after {
-  content: "";
-  position: absolute;
-  right: -9px;
-  bottom: 12px;
-  width: 11px;
-  height: 18px;
-  background: #fff;
-  clip-path: polygon(0 0, 100% 85%, 0 100%);
-}
-
 /* -------------------------------------------------------------- button -- */
 
 .meet-button {
+  position: relative;
+  isolation: isolate;
+  transition: scale 0.25s ease;
+}
+/** The gold pill, separate from the words: it forms when they have met. */
+.meet-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-ampy-gold);
   box-shadow: 0 14px 40px -10px rgb(238 171 43 / 0.65);
-  transition:
-    scale 0.25s ease,
-    box-shadow 0.25s ease;
+  transition: box-shadow 0.25s ease;
 }
 .meet-button:active {
   scale: 0.97;
@@ -54,41 +43,85 @@
 @media (hover: hover) and (pointer: fine) {
   .meet-button:hover {
     scale: 1.03;
-    box-shadow: 0 18px 50px -8px rgb(238 171 43 / 0.9);
+    &::before {
+      box-shadow: 0 18px 50px -8px rgb(238 171 43 / 0.9);
+    }
     .meet-arrow {
       translate: 5px 0;
     }
   }
 }
 
+/* --------------------------------------- the sentence flies together -- */
+
 /*
- * It appears as the finger comes down. Without JavaScript or motion it is
- * always there, and the keyboard brings it up at once.
+ * White words from four sides meet as his hands open (1.5 s); then the pill
+ * forms behind them and they turn navy. Without JavaScript or motion the
+ * finished button is always there, and the keyboard brings it up at once.
  */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .meet-cta {
-    transition:
-      opacity 0.35s ease 0.75s,
-      translate 0.6s cubic-bezier(0.34, 1.5, 0.64, 1) 0.75s,
-      scale 0.6s cubic-bezier(0.34, 1.5, 0.64, 1) 0.75s;
-  }
-  .welcome[data-pointing="false"] .meet-cta:not(:focus-within) {
+  .presenter[data-stage="idle"] .meet-button:not(:focus-visible) {
     opacity: 0;
-    translate: 0 -36px;
-    scale: 0.7;
     pointer-events: none;
-    transition: none;
+  }
+
+  .presenter:is([data-stage="live"], [data-stage="still"])
+    .meet-button:not(:focus-visible) {
+    .meet-words {
+      animation: meet-fly 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards;
+      &[data-from="left"] {
+        --from: -50vw 0;
+      }
+      &[data-from="top"] {
+        --from: 0 -420px;
+      }
+      &[data-from="bottom"] {
+        --from: 0 160px;
+      }
+      &[data-from="right"] {
+        --from: 50vw 0;
+      }
+    }
+    &::before {
+      animation: meet-pill 0.5s cubic-bezier(0.34, 1.5, 0.64, 1) 1.15s backwards;
+    }
+    .meet-arrow {
+      animation: meet-arrow 0.4s ease-out 1.5s backwards;
+    }
+  }
+}
+@keyframes meet-fly {
+  0% {
+    opacity: 0;
+    translate: var(--from);
+    scale: 1.5;
+    color: #fff;
+  }
+  30% {
+    opacity: 1;
+  }
+  80% {
+    color: #fff;
+  }
+}
+@keyframes meet-pill {
+  from {
+    opacity: 0;
+    transform: scale(0.4, 0.5);
+  }
+}
+@keyframes meet-arrow {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .welcome-bubble,
   .meet-button,
+  .meet-button::before,
   .meet-arrow {
     transition: none;
-  }
-  .welcome .welcome-bubble {
-    scale: 1;
   }
   .meet-button:is(:hover, :active) {
     scale: 1;

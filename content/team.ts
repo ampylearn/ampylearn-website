@@ -18,7 +18,6 @@ export const team: TeamContent = {
     title: "Meet the AmpyLearn Academic Team",
     navLabel: "Academic Team",
     homeHeading: "Meet the Brilliant Minds Shaping AmpyLearn Excellence",
-    welcome: "Come in, meet our team!",
   },
 
   hero: {
@@ -32,14 +31,14 @@ export const team: TeamContent = {
       ],
       [
         {
-          text: "The AmpyLearn Academic Team brings together young Educators (Ed.) from some of India's most respected institutions: ",
+          text: "The AmpyLearn Academic Team brings together young Educators (Ed.) from ",
         },
         {
-          text: "IIT (BHU) Varanasi, Miranda House and the University of Delhi, Banaras Hindu University",
+          text: "India's most renowned universities: IITs, NITs, BITs and top universities",
           strong: true,
         },
         {
-          text: ", and leading state universities. They sat the same exams your child is preparing for, not long ago, and they came out at the top.",
+          text: ". They sat the same exams your child is preparing for, not long ago, and they came out at the top.",
         },
       ],
     ],

@@ -162,8 +162,6 @@ export type TeamContent = {
     navLabel: string;
     /** The Home page button that leads to this page. */
     homeHeading: string;
-    /** Said by the mentor on the Home page. */
-    welcome: string;
   };
   hero: {
     h1: string;

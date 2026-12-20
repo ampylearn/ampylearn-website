@@ -52,6 +52,10 @@ const squash = (text) => text.replace(/\s+/g, " ").trim();
 /** 2026-12-20: wording the client changed after writing the documents. */
 const DOCX_CHANGES = [
   [
+    "some of India's most respected institutions: IIT (BHU) Varanasi, Miranda House and the University of Delhi, Banaras Hindu University, and leading state universities.",
+    "India's most renowned universities: IITs, NITs, BITs and top universities.",
+  ],
+  [
     "your child's personalised, one-on-one AmpyLearn sessions",
     "your Child's Personalised One-to-One Interactive AmpyLearn Sessions",
   ],
